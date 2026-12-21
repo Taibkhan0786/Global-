@@ -1,17 +1,28 @@
+# Local dev: docker compose up -> app + Postgres. Neon production ke liye sirf DATABASE_URL set karo.
 services:
   app:
     build: .
     ports: ["3000:3000"]
     env_file: .env
     environment:
-      MONGODB_URI: mongodb://mongo:27017/ai-sales-caller
+      DATABASE_URL: postgres://postgres:postgres@db:5432/ai_sales_caller
     restart: unless-stopped
     depends_on:
-      mongo:
-        condition: service_started
-  mongo:
-    image: mongo:7
-    volumes: [mongodata:/data/db]
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_sales_caller
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 volumes:
-  mongodata:
+  pgdata:

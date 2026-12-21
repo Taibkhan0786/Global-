@@ -561,9 +561,9 @@ async function pipelineHealth() {
   const today = T.istDayStart(now);
   const lastCall = await CallLog.findOne({ isPractice: { $ne: true } }).sort({ createdAt: -1 }).select('createdAt mode outcome');
   const jwtOk = has(E().JWT_SECRET) && E().JWT_SECRET.length >= 32;
-  const dbState = mongooseState();
+  const dbState = dbState2();
   const checks = [
-    { id: 'db', label: 'Database (MongoDB)', status: dbState === 'connected' ? 'ok' : 'fail', detail: dbState },
+    { id: 'db', label: 'Database (PostgreSQL)', status: dbState === 'connected' ? 'ok' : 'fail', detail: dbState },
     { id: 'auth', label: 'Admin login (JWT sessions)', status: jwtOk ? 'ok' : 'warn', detail: jwtOk ? 'JWT secret configured' : 'JWT_SECRET chhota/missing - .env me lamba random secret daalo' },
     { id: 'leads', label: 'Lead finder (Google Places)', status: isTestMode() ? 'ok' : has(E().GOOGLE_PLACES_KEY) ? 'ok' : 'warn', detail: isTestMode() ? 'TEST_MODE: mock leads' : has(E().GOOGLE_PLACES_KEY) ? 'Places API key configured' : 'GOOGLE_PLACES_KEY missing - leads manually add karo' },
     { id: 'voice', label: 'AI voice calls (Vapi)', status: isTestMode() ? 'ok' : (has(E().VAPI_API_KEY) && has(E().VAPI_PHONE_NUMBER_ID)) ? 'ok' : 'warn', detail: isTestMode() ? 'TEST_MODE: simulator (11 personas)' : (has(E().VAPI_API_KEY) && has(E().VAPI_PHONE_NUMBER_ID)) ? 'Vapi configured' : 'Vapi keys missing - calls simulate hongi' },
@@ -574,9 +574,8 @@ async function pipelineHealth() {
   ];
   return { ok: checks.every(c => c.status !== 'fail'), checks, summary: { total, new: newLeads, calling, callbacks, dnc: dncCount, todayCalls, dailyCallLimit: cfg.dailyCallLimit, window: win, lastCallAt: lastCall ? lastCall.createdAt : null, lastTick: lastTick ? { at: lastTick.at, placed: lastTick.placed.length, skipped: lastTick.skipped } : null } };
 }
-function mongooseState() {
-  try { const mongoose = require('mongoose'); const s = mongoose.connection.readyState; return s === 1 ? 'connected' : s === 2 ? 'connecting' : 'down'; }
-  catch { return 'unknown'; }
+function dbState2() {
+  try { return require('./db').state(); } catch { return 'unknown'; }
 }
 
 module.exports = {

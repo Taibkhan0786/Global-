@@ -1,23 +1,42 @@
-# Global Admire — AI Sales Caller (v3)
+# Global Admire — AI Sales Caller (v4)
 
 Global Admire Digital Marketing (Mancherial, Telangana) ka AI sales caller: leads dhoondta hai (Google Places),
 call karta hai (Vapi + OpenAI + ElevenLabs, Hinglish "Priya" persona), 7-stage sales baat-cheet karta hai,
 objections handle karta hai, follow-up schedule karta hai — aur sab kuch ek admin panel se control hota hai.
 
-> Company: globaladmire.in · +91 93815 28832 · Node.js 20+ · Express 4 · Mongoose 8 · koi build step nahi
+> Company: globaladmire.in · +91 93815 28832 · Node.js 20+ · Express 4 · PostgreSQL (Neon) · koi build step nahi
 
-## v3 me naya kya hai (v2 ke against)
+## v4 me naya kya hai (v3 ke against)
 
-| Area | v2 | v3 |
+| Area | v3 | v4 |
 |---|---|---|
-| Conversation | Fixed script, stages ka record nahi | 7-stage engine (`greeting → permission → discovery → pitch → objection → close → wrapup`), har round ka intent + stage, QA score |
-| Rounds | Transcript only | Round-by-round replay, `roundOk` check, applicable-only QA scoring |
-| Customer types | 1 simulated reply | 11 personas (interested, busy, price_shopper, ai_skeptic, think_about_it, not_interested, dnd, angry, hangup, no_answer, voicemail) + Call Studio |
-| Scheduler | Basic cron | Retry/backoff (busy 2h, no-answer 24h, fail 15 min), stale-call reaper, IST daily limit, DNC guard, calling window + weekdays, parallel limit, call gap |
-| Login | Google OAuth only | Email + password (lockout 5/15 min), TOTP 2FA, roles owner/admin/viewer, owner invite (one-time temp password), logout-all, closed registration |
-| Admin panel | 7 pages, desktop only | 11-page single-file SPA, mobile responsive, live SSE refresh, CSV export, DNC import, pipeline health (8 checks), audit log |
-| Training | DOCX/TXT/PDF | TXT/MD/HTML/PDF/DOCX (8 MB), knowledge overrides, prompt preview |
-| Tests | 22 e2e | 237 unit + 141 e2e + 91 pipeline smoke + 11-persona simulator smoke |
+| Database | MongoDB (Mongoose 8) + in-memory fallback | **PostgreSQL / Neon** (`pg` pool, JSONB documents + typed columns, unique indexes, timestamps) |
+| Data safety | Restart par data udta tha (in-memory) | Neon par data permanent — restart/redeploy par safe |
+| Hosting target | Generic | **Render Blueprint** (`render.yaml`) + Neon free tier |
+| Migrations | Schema init on boot | `CREATE TABLE IF NOT EXISTS` har boot par (idempotent) |
+| Tests | Mongo memory server | Real embedded PostgreSQL (devDependency `embedded-postgres`) |
+
+v3 ka saara feature-set (7-stage engine, 11 personas, QA scoring, scheduler, auth, admin panel) waisa hi hai —
+sirf storage PostgreSQL ho gaya hai. `models.js` wahi Mongoose-jaisi API deta hai (`findOne/find/create/save/aggregate`),
+peeche `db.js` (pg pool) chalta hai.
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env     # DATABASE_URL (Neon) + JWT_SECRET bharo
+npm start                # http://localhost:3000
+```
+
+**`DATABASE_URL` zaroori hai** — Neon PostgreSQL connection string (neon.tech free project → connection string copy → `.env` me paste).
+Schema (7 tables + indexes) first boot par khud ban jata hai.
+
+Pehla kholne par **setup page** aata hai (sirf tab jab koi admin nahi hai) — wahan owner account banao.
+Ya `.env` me `ADMIN_EMAIL` + `ADMIN_PASSWORD` + `ADMIN_NAME` do, to boot par owner ban jata hai
+(password policy: min 10 chars, letter + digit; pehle login par change karna padta hai).
+
+**Bina kisi API key ke test (TEST_MODE=true):** leads mock aate hain, calls simulated hoti hain aur login page par
+demo login (owner / admin / viewer) milta hai — DB phir bhi `DATABASE_URL` (Neon/local Postgres) chahiye.
 
 ## Quick start
 
@@ -81,10 +100,10 @@ Sab admin panel → Config se badal sakte hote hain (DB me save hota hai, env se
 
 | Key | Zaroori | Kaam |
 |---|---|---|
-| `PORT` | nahi | Default 3000 |
+| `PORT` | nahi | Default 3000 (Render khud set karta hai) |
 | `NODE_ENV` | nahi | `production` me HSTS on, TEST_MODE par guard |
-| `MONGODB_URI` | prod me haan | Nahi hai to in-memory MongoDB (reset on restart) |
-| `JWT_SECRET` | haan | Min 32 chars random (`openssl rand -hex 32`) |
+| `DATABASE_URL` | **haan** | PostgreSQL connection string — Neon: `postgresql://...neon.tech/...?sslmode=require` |
+| `JWT_SECRET` | haan | Min 32 chars random (`openssl rand -hex 32`) — Render par `generateValue: true` |
 | `PUBLIC_URL` | deploy par | Vapi webhook + Google callback base |
 | `TEST_MODE` | nahi | `true` = mock leads + simulated calls + demo login |
 | `TEST_MODE_ALLOW_PRODUCTION` | nahi | Production me bhi TEST_MODE allow karna ho to `true` |
@@ -123,24 +142,38 @@ POST /webhook/vapi (Vapi server messages; `X-Vapi-Secret` = VAPI_WEBHOOK_SECRET)
 ## Tests
 
 ```bash
-npm test              # unit 237 + e2e 141 checks
+npm test              # unit 237 + e2e 141 checks (real embedded PostgreSQL par)
 npm run test:pipeline # 91 checks: scheduler, retry, reaper, DNC, webhook shapes
 npm run test:sim      # 11 personas ke simulated calls, rounds + QA checks
 ```
 
-E2E apna server khud spawn karta hai (TEST_MODE, random port) — pehle se kuch chalane ki zaroorat nahi.
+E2E apna server khud spawn karta hai (TEST_MODE, random port) aur khud ek embedded PostgreSQL boot karta hai
+(`embedded-postgres` devDependency, koi Mongo nahi) — pehle se kuch chalane ki zaroorat nahi.
 
-## Deploy
+## Deploy — Render + Neon (free)
 
-- **Render / Railway / VPS:** `npm start`, env vars bharo, `PUBLIC_URL` set karo.
-- **Docker:** `docker-compose up -d` (app + Mongo 7).
-- Vapi dashboard me server message webhook: `https://<PUBLIC_URL>/webhook/vapi`, secret header `X-Vapi-Secret`.
-- Telegram test: Pipeline page par "Notify test" (`POST /api/pipeline/notify-test`).
+1. **Neon DB:** [neon.tech](https://neon.tech) → sign up → **New project** → copy **connection string**
+   (`postgresql://user:pass@ep-xxxx...neon.tech/neondb?sslmode=require`).
+2. **Render:** [Deploy to Render button](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FTaibkhan0786%2FGlobal-) →
+   repo connect karo → jab `DATABASE_URL` maange, Neon ka connection string paste karo → **Apply**.
+   (Ya manual: Render → New → Blueprint; ya New → Web Service, build `npm ci --omit=dev`, start `npm start`, health `/health`.)
+3. Render deploy hone ke baad app ka URL kholo (`https://global-admire-caller-xxxx.onrender.com`) → setup page par owner banao.
+4. **Vapi dashboard** me server message webhook: `https://<PUBLIC_URL>/webhook/vapi`, secret header `X-Vapi-Secret`
+   (`VAPI_WEBHOOK_SECRET` env) aur `PUBLIC_URL` env = app ka URL.
+5. Telegram test: Pipeline page par "Notify test" (`POST /api/pipeline/notify-test`).
+
+Notes: Render free instance 15 min idle ke baad so jata hai (pehli request par ~30s cold start);
+scheduler sirf jab instance jag raha ho. Neon free tier ka compute bhi idle par suspend hota hai (pehli query par thoda slow).
+
+### Docker (local/self-host)
+
+`docker-compose up -d` — app + PostgreSQL 16 (db ka `DATABASE_URL` compose khud deta hai).
 
 ## Files
 
 ```
 server.js              Express app, middleware order, scheduler start, webhook mount
+db.js                  PostgreSQL pool (Neon ssl), schema init (7 tables, idempotent)
 routes.js              /api routes (leads, calls, DNC, pipeline, simulate, audit, SSE)
 auth.js                Email/password, lockout, 2FA, roles, invite, JWT
 pipeline.js            Lead finder, Vapi payload, webhook parsing, scheduler, retries, health
@@ -148,11 +181,12 @@ conversation.js        7-stage engine: planner, intent classifier, QA scoring, c
 simulator.js           11 customer personas ka simulated conversation
 agent-knowledge.js     Company facts, 11 services, 3 packages, discovery questions
 train.js               Training docs (TXT/MD/HTML/PDF/DOCX) → knowledge text
-models.js              Mongoose models (Lead, Admin, TrainingDoc, AgentConfig, CallLog, AuditLog, Dnc)
+models.js              PostgreSQL data layer (Mongoose-compatible API: findOne/find/create/save/aggregate)
 time.js                IST helpers (day start, day key, calling hours)
 middleware-security.js Headers, rate limit, origin check, error handler
+render.yaml            Render Blueprint (DATABASE_URL sync:false, JWT_SECRET generate)
 public/index.html      Admin panel SPA (single file, no external libs)
-test-unit.js test-e2e.js scripts/smoke-*.js   Tests
+test-unit.js test-e2e.js scripts/*.js   Tests (embedded PostgreSQL par)
 ```
 
 ## Compliance notes

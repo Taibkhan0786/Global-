@@ -1,7 +1,7 @@
 {
   "name": "global-admire-ai-sales-caller",
-  "version": "3.0.0",
-  "description": "Global Admire AI Sales Caller - AI voice sales agent (Vapi) + lead pipeline + admin panel (v3)",
+  "version": "4.0.0",
+  "description": "Global Admire AI Sales Caller - AI voice sales agent (Vapi) + lead pipeline + admin panel (v4, PostgreSQL/Neon)",
   "main": "server.js",
   "private": true,
   "scripts": {
@@ -22,15 +22,14 @@
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3",
-    "mongodb-memory-server": "^12.1.0",
-    "mongoose": "^8.24.15",
     "multer": "^2.5.0",
     "otplib": "^13.6.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
+    "pg": "^8.16.3",
     "qrcode": "^1.5.4"
   },
-  "allowScripts": {
-    "mongodb-memory-server@12.1.0": true
+  "devDependencies": {
+    "embedded-postgres": "^19.0.0-beta.20"
   }
 }

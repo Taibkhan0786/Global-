@@ -41,6 +41,11 @@ const spawnServer = (env) => new Promise((resolve, reject) => {
 const totp = (secret) => otplib.generate({ secret });
 
 (async () => {
+  // v4: tests REAL PostgreSQL par chalte hain (embedded-postgres, koi Mongo nahi)
+  const { startEmbeddedDb } = require('./scripts/test-db');
+  const pgdb = await startEmbeddedDb();
+  process.env.DATABASE_URL = pgdb.uri;
+  console.log('[e2e] embedded PostgreSQL ready (port ' + pgdb.port + ')');
   const child = await spawnServer({ ADMIN_API_KEY: 'e2e-admin-key-123', VAPI_WEBHOOK_SECRET: 'whsec_e2e' });
   try {
     /* ---------- A. boot + setup ---------- */
@@ -349,6 +354,7 @@ const totp = (secret) => otplib.generate({ secret });
   } finally {
     child.kill('SIGTERM');
     setTimeout(() => child.kill('SIGKILL'), 1500);
+    await pgdb.stop();
   }
   console.log(`\nE2E RESULT: ${pass} pass, ${fail} fail`);
   process.exit(fail ? 1 : 0);

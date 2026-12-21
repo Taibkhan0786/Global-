@@ -1,16 +1,17 @@
-// smoke-pipeline.js - in-memory Mongo par pipeline (lead finder, scheduler, retry, reaper, followups, webhook shapes) test
+// smoke-pipeline.js - PostgreSQL par pipeline (lead finder, scheduler, retry, reaper, followups, webhook shapes) test
 process.env.TEST_MODE = 'true';
 process.env.JWT_SECRET = 'x'.repeat(40);
 const path = require('path').resolve(process.argv[2] || require('path').join(__dirname, '..'));
-const { MongoMemoryServer } = require(path + '/node_modules/mongodb-memory-server');
-const mongoose = require(path + '/node_modules/mongoose');
+const { startEmbeddedDb } = require(path + '/scripts/test-db');
 
 let pass = 0, fail = 0;
 const ok = (cond, label, extra) => { if (cond) { pass++; console.log('  PASS', label); } else { fail++; console.log('  FAIL', label, extra === undefined ? '' : JSON.stringify(extra)); } };
 
 (async () => {
-  const mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  const pgdb = await startEmbeddedDb();
+  process.env.DATABASE_URL = pgdb.uri;
+  const db = require(path + '/db');
+  await db.init();
   const { Lead, CallLog, Dnc, AgentConfig } = require(path + '/models');
   const P = require(path + '/pipeline');
   const C = require(path + '/conversation');
@@ -102,7 +103,7 @@ const ok = (cond, label, extra) => { if (cond) { pass++; console.log('  PASS', l
   console.log('   statuses:', JSON.stringify(statuses), 'personas:', t1.placed.concat(t2.placed).map(x => x.persona).join(','));
   const personasUsed = new Set(t1.placed.concat(t2.placed).map(x => x.persona));
   ok(personasUsed.size >= 6, 'rotation se kam se kam 6 alag personas', [...personasUsed]);
-  ok((await Lead.countDocuments({ status: 'new', $or: [{ nextCallAt: null }, { nextCallAt: { $exists: false } }] })) === 0, 'koi lead bina nextCallAt ke "new" me nahi');
+  ok((await Lead.countDocuments({ status: 'new', nextCallAt: null })) === 0, 'koi lead bina nextCallAt ke "new" me nahi');
   ok((await CallLog.countDocuments({ mode: 'simulated' })) === 12, '12 CallLogs (simulated)');
   const dncLeads = await Lead.find({ status: 'dnc' });
   ok(dncLeads.length >= 1 && (await Dnc.countDocuments()) >= 1, 'DNC entry bani (dnd persona)', { dncLeads: dncLeads.length, dnc: await Dnc.countDocuments() });
@@ -270,6 +271,6 @@ const ok = (cond, label, extra) => { if (cond) { pass++; console.log('  PASS', l
   ok(h.ok === true, 'health ok');
 
   console.log(`\nRESULT: ${pass} pass, ${fail} fail`);
-  await mongoose.disconnect(); await mongo.stop();
+  await db.close(); await pgdb.stop();
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('SMOKE CRASH', e); process.exit(2); });

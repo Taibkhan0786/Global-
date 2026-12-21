@@ -175,7 +175,7 @@ const throws = (fn, label) => { try { fn(); fail++; console.log('  FAIL', label,
   ok((await totp.verifyToken(sec1, '000000')) === false, 'totp reject invalid');
   ok(/otpauth:\/\/totp\//.test(await totp.buildURI(sec1, 'a@b.in', 'Global Admire')), 'totp uri');
   eq(M.LEAD_STATUSES.length, 9, 'lead status enum'); eq(M.OUTCOMES.join(), 'interested,not_interested,callback,dnc,no_answer,busy,failed,called', 'outcome enum');
-  ok(M.CallLog.schema.path('orphan') && M.CallLog.schema.path('rounds') && M.CallLog.schema.path('qa.score'), 'CallLog v3 fields');
+  ok(M.CallLog && typeof M.CallLog.findById === 'function' && typeof M.Lead.aggregate === 'function' && typeof M.Admin.create === 'function', 'v4 data layer models (PostgreSQL)');
 
   /* ---------- config + knowledge validation ---------- */
   console.log('[config validation]');

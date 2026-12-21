@@ -1,10 +1,10 @@
-// server.js - Global Admire AI Sales Caller v3
+// server.js - Global Admire AI Sales Caller v4 (PostgreSQL/Neon)
 // Boot: env check -> DB -> auth (secret + owner bootstrap) -> middleware -> routes -> Vapi webhook -> scheduler -> HTTP
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
 const path = require('path');
-const mongoose = require('mongoose');
+const db = require('./db');
 const { securityHeaders, originCheck, rateLimit, errorHandler } = require('./middleware-security');
 const auth = require('./auth');
 const { router: apiRouter } = require('./routes');
@@ -12,7 +12,7 @@ const { router: trainRouter } = require('./train');
 const P = require('./pipeline');
 const { AuditLog } = require('./models');
 
-const VERSION = '3.0.0';
+const VERSION = '4.0.0';
 const E = () => process.env;
 const isTestMode = () => E().TEST_MODE === 'true';
 
@@ -23,17 +23,13 @@ if (isTestMode() && E().NODE_ENV === 'production' && E().TEST_MODE_ALLOW_PRODUCT
 }
 
 async function connectDb() {
-  let uri = E().MONGODB_URI;
+  const uri = E().DATABASE_URL;
   if (!uri) {
-    if (E().NODE_ENV === 'production') { console.error('FATAL: production me MONGODB_URI zaroori hai'); process.exit(1); }
-    const { MongoMemoryServer } = require('mongodb-memory-server');
-    const mem = await MongoMemoryServer.create();
-    uri = mem.getUri();
-    console.log('[db] MONGODB_URI nahi hai - in-memory MongoDB use ho raha hai (data restart par reset)');
+    console.error('FATAL: DATABASE_URL zaroori hai - Neon PostgreSQL connection string (.env me ya Render env me daalo).');
+    process.exit(1);
   }
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
-  console.log('[db] connected:', uri.includes('mongodb-memory') ? 'in-memory' : uri.replace(/\/\/[^@]*@/, '//***@'));
+  await db.init();
+  console.log(`[db] connected: PostgreSQL${/neon\.tech/i.test(uri) ? ' (Neon)' : ''} - data restart par bhi safe`);
 }
 
 async function main() {
@@ -73,7 +69,7 @@ async function main() {
     }
   });
 
-  app.get('/health', (req, res) => res.json({ ok: true, version: VERSION, uptime: Math.round(process.uptime()), testMode: isTestMode(), db: mongoose.connection.readyState === 1 }));
+  app.get('/health', (req, res) => res.json({ ok: true, version: VERSION, uptime: Math.round(process.uptime()), testMode: isTestMode(), db: db.state() === 'connected', dbEngine: 'postgres' }));
 
   // static admin panel (single file) + SPA fallback
   app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', etag: true, maxAge: 0 }));

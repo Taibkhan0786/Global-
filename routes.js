@@ -239,7 +239,7 @@ router.post('/pipeline/followups', own, async (req, res) => res.json(await P.pro
 router.post('/pipeline/notify-test', edit, async (req, res) => res.json(await P.notifyTest()));
 router.get('/system/info', requireAuth, async (req, res) => {
   const cfg = await P.getAgentConfig();
-  res.json({ version: '3.0.0', node: process.version, uptimeSec: Math.round(process.uptime()), testMode: P.isTestMode(),
+  res.json({ version: '4.0.0', dbEngine: 'postgres (Neon)', node: process.version, uptimeSec: Math.round(process.uptime()), testMode: P.isTestMode(),
     flags: { vapi: P.has(process.env.VAPI_API_KEY) && P.has(process.env.VAPI_PHONE_NUMBER_ID), places: P.has(process.env.GOOGLE_PLACES_KEY),
       telegram: P.has(process.env.TELEGRAM_BOT_TOKEN), google: !!(P.has(process.env.GOOGLE_CLIENT_ID) && P.has(process.env.GOOGLE_CLIENT_SECRET)),
       webhookSecret: !!process.env.VAPI_WEBHOOK_SECRET, apiKey: P.has(process.env.ADMIN_API_KEY), publicUrl: !!process.env.PUBLIC_URL },

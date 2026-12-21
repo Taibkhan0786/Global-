@@ -1,0 +1,21 @@
+# Render Blueprint - Global Admire AI Sales Caller v4 (PostgreSQL/Neon)
+# Deploy: Render dashboard -> New -> Blueprint (ya render.com/deploy?repo=... button)
+# DATABASE_URL: apna Neon connection string deploy ke waqt paste karo (sync:false env).
+services:
+  - type: web
+    name: global-admire-caller
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # deploy ke waqt Neon connection string paste karo
+      - key: JWT_SECRET
+        generateValue: true  # Render khud strong secret bana dega
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_UPDATE_NOTIFIER
+        value: "false"
