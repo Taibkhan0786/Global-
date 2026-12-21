@@ -1,0 +1,30 @@
+{
+  "name": "ai-sales-caller",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb-memory-server": "^12.1.0",
+    "mongoose": "^8.24.15",
+    "multer": "^2.5.0",
+    "node-cron": "^3.0.3",
+    "otplib": "^13.6.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "allowScripts": {
+    "mongodb-memory-server@12.1.0": true
+  }
+}
