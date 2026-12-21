@@ -1,411 +1,709 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Admire | AI Sales Agent Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Global Admire AI Sales Caller — Admin</title>
 <style>
-:root{--bg:#0b1220;--card:#121a2b;--card2:#1a2439;--acc:#4f7cff;--acc2:#22c55e;--warn:#f59e0b;--bad:#ef4444;--txt:#e5ecf5;--mut:#8b9bb4;--bor:#243350}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
-a{color:var(--acc)}
-.btn{background:var(--acc);color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
-.btn:hover{filter:brightness(1.15)}
-.btn.green{background:var(--acc2)}.btn.red{background:var(--bad)}.btn.ghost{background:transparent;border:1px solid var(--bor);color:var(--txt)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-input,select,textarea{background:var(--card2);border:1px solid var(--bor);color:var(--txt);padding:9px 12px;border-radius:8px;font-size:14px;width:100%}
-input:focus,textarea:focus{outline:1px solid var(--acc)}
-.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.b-new{background:#1e3a8a}.b-calling{background:#7c3aed}.b-interested{background:#166534;color:#bbf7d0}
-.b-not_interested{background:#7f1d1d}.b-callback{background:#92400e;color:#fde68a}.b-dnc{background:#525252}
-.b-failed{background:#450a0a}.b-called{background:#334155}.b-no_answer{background:#3f3f46}
-/* layout */
-#login,#twofa{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:18px;padding:20px}
-.brand{text-align:center;margin-bottom:8px}
-.brand h1{font-size:clamp(1.5rem,5vw,2.2rem);background:linear-gradient(90deg,#4f7cff,#22c5ee);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand p{color:var(--mut);font-size:13px}
-.gbtn{display:flex;gap:10px;align-items:center;background:#fff;color:#1f2937;padding:12px 22px;border-radius:10px;font-weight:600;font-size:15px;border:none;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--bor);border-radius:14px;padding:22px;width:100%;max-width:400px}
-#app{display:none}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--bor);position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:10px}
-header .h-left{display:flex;align-items:center;gap:10px}
-header .h-left b{font-size:16px}
-header .h-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--acc2);display:inline-block}
-main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
-nav{background:var(--card);border-right:1px solid var(--bor);padding:14px 10px}
-nav button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--mut);padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:2px}
-nav button.active,nav button:hover{background:var(--card2);color:var(--txt)}
-.content{padding:20px;overflow-x:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
-.stat{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:16px}
-.stat .n{font-size:28px;font-weight:800}
-.stat .l{color:var(--mut);font-size:12px;margin-top:4px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:13px}
-th{background:var(--card2);text-align:left;padding:10px;border-bottom:1px solid var(--bor);color:var(--mut);font-size:11px;text-transform:uppercase}
-td{padding:10px;border-bottom:1px solid var(--bor);vertical-align:top}
-.tblwrap{overflow-x:auto;border:1px solid var(--bor);border-radius:12px}
-.section{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:18px;margin-bottom:18px}
-.section h3{margin-bottom:12px;font-size:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.f{flex:1;min-width:160px}
-.mut{color:var(--mut);font-size:12px}
-.msg{padding:10px 14px;border-radius:8px;font-size:13px;margin:10px 0;display:none}
-.msg.ok{background:rgba(34,197,94,.15);color:#86efac;display:block}
-.msg.err{background:rgba(239,68,68,.15);color:#fca5a5;display:block}
-.drop{border:2px dashed var(--bor);border-radius:12px;padding:30px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
-.drop:hover,.drop.drag{border-color:var(--acc);color:var(--txt)}
-pre{background:#0a0f1a;border:1px solid var(--bor);padding:14px;border-radius:10px;white-space:pre-wrap;font-size:12px;max-height:420px;overflow:auto;font-family:ui-monospace,Consolas,monospace}
-.tag{display:inline-block;background:var(--card2);border:1px solid var(--bor);padding:3px 10px;border-radius:6px;font-size:12px;margin:2px}
-@media(max-width:760px){main{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;flex-direction:row;padding:8px}nav button{white-space:nowrap;width:auto}}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--pri:#4f46e5;--pri2:#4338ca;--ok:#059669;--warn:#d97706;--bad:#dc2626;--info:#0284c7;--side:#111a2e;--side2:#1a2744;--side-ink:#c7d2e2;--radius:12px;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);--max:1400px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans SC",Arial,sans-serif}
+a{color:var(--pri);text-decoration:none}
+h1,h2,h3,h4{margin:0 0 8px;line-height:1.25}
+h1{font-size:clamp(1.15rem,2.2vw,1.5rem)}h2{font-size:clamp(1rem,1.8vw,1.2rem)}h3{font-size:1rem}h4{font-size:.95rem}
+p{margin:0 0 10px}
+small,.muted{color:var(--muted)}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;font-weight:600;transition:background .15s,transform .05s}
+button:hover{background:#f3f4f6}button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.pri:hover{background:var(--pri2)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}button.ok:hover{background:#047857}
+button.bad{background:#fff;border-color:#fecaca;color:var(--bad)}button.bad:hover{background:#fef2f2}
+button.sm{padding:4px 10px;font-size:.85rem;border-radius:6px}
+button.ghost{background:transparent;border-color:transparent;color:var(--pri)}button.ghost:hover{background:#eef2ff}
+button.bad.ghost{color:var(--bad)}button.bad.ghost:hover{background:#fef2f2}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;max-width:100%;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:var(--pri)}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px;color:#374151}
+.field small{display:block;font-weight:400;color:var(--muted);margin-top:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1 1 auto;min-width:0}
+.grid{display:grid;gap:14px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid4,.grid3,.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;min-width:0}
+.card h2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .v{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;letter-spacing:-.02em}
+.kpi .l{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi .s{font-size:.8rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.pill.ok{background:#d1fae5;color:#065f46}.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#fee2e2;color:#991b1b}.pill.info{background:#e0f2fe;color:#075985}.pill.pri{background:#e0e7ff;color:#3730a3}.pill.gray{background:#f3f4f6;color:#374151}
+.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;display:inline-block}
+.dot.ok{background:#10b981}.dot.bad{background:#ef4444}.dot.warn{background:#f59e0b}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto;z-index:40}
+.brand{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand b{display:block;color:#fff;font-size:1.05rem;line-height:1.2}
+.brand span{font-size:.78rem;color:#8fa3c0}
+.nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.nav a{color:var(--side-ink);padding:9px 12px;border-radius:8px;font-weight:600;display:flex;align-items:center;gap:10px;font-size:.92rem}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.on{background:var(--pri);color:#fff}
+.nav a .ic{width:18px;text-align:center;opacity:.9}
+.nav .sec{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#6b7f9e;padding:12px 12px 4px;font-weight:700}
+.sidefoot{margin-top:auto;padding:12px 16px 16px;font-size:.78rem;color:#8fa3c0;border-top:1px solid rgba(255,255,255,.08)}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar .crumb{font-weight:700;font-size:1rem}
+.main{padding:18px;max-width:var(--max);width:100%;margin:0 auto}
+.burger{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}
+  .burger{display:inline-block}
+  .main{padding:12px}
+}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f9fafb;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:#374151;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:#f8faff}
+.badge{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.75rem;font-weight:700;background:#eef2ff;color:#3730a3}
+.badge.ok{background:#d1fae5;color:#065f46}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}.badge.gray{background:#f3f4f6;color:#374151}.badge.info{background:#e0f2fe;color:#075985}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:60;overflow:auto;padding:18px;transform:translateX(100%);transition:transform .2s}
+.drawer.open{transform:none}
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:55;display:none}
+.overlay.show{display:block}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:70;padding:12px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.toasts{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:min(380px,92vw)}
+.toast{background:#111827;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:.9rem;animation:in .2s}
+.toast.ok{background:#065f46}.toast.bad{background:#991b1b}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(1200px 600px at 20% -10%,#c7d2fe 0%,transparent 60%),radial-gradient(900px 500px at 100% 110%,#a7f3d0 0%,transparent 60%),var(--bg)}
+.login .box{width:min(440px,100%);background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:24px}
+.login .logo{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+.login .logo span{color:var(--pri)}
+.login .sub{color:var(--muted);font-size:.9rem;margin:4px 0 16px}
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.demo button{padding:8px 6px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:.9rem;align-items:center}
+.stats dt{color:var(--muted)}.stats dd{margin:0;font-weight:600;word-break:break-word}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0}
+.bars .b i{display:block;width:100%;max-width:26px;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.bars .b span{font-size:.62rem;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%}
+.bars .b em{font-size:.7rem;font-style:normal;color:var(--ink);font-weight:700}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel .f{position:relative;background:#eef2ff;border-radius:8px;height:30px;overflow:hidden}
+.funnel .f i{position:absolute;inset:0 auto 0 0;background:var(--pri);opacity:.85}
+.funnel .f span{position:relative;display:flex;justify-content:space-between;padding:5px 10px;font-size:.8rem;font-weight:700;color:#1e1b4b}
+.donut{display:grid;place-items:center;position:relative}
+.donut .c{position:absolute;text-align:center}
+.rounds{display:flex;flex-direction:column;gap:10px}
+.round{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;display:grid;grid-template-columns:auto 1fr;gap:10px;animation:in .25s}
+.round .stage{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:#6366f1;border-radius:6px;padding:6px 3px;text-align:center;align-self:start}
+.round.bad .stage{background:var(--bad)}
+.round .a,.round .u{padding:8px 12px;border-radius:10px;margin-bottom:6px}
+.round .a{background:#eef2ff;border-left:3px solid var(--pri)}
+.round .u{background:#f0fdf4;border-left:3px solid var(--ok)}
+.round .m{font-size:.72rem;color:var(--muted)}
+.qa{display:grid;grid-template-columns:1fr;gap:6px}
+.qa .c{display:flex;gap:8px;align-items:flex-start;font-size:.88rem}
+.qa .c i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:.7rem;font-weight:800;color:#fff;background:#9ca3af;flex:none}
+.qa .c.p i{background:var(--ok)}.qa .c.f i{background:var(--bad)}
+.persona{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.persona button{text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.persona button.on{border-color:var(--pri);box-shadow:0 0 0 3px #e0e7ff;background:#eef2ff}
+.persona b{display:block}.persona small{color:var(--muted)}
+.score{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.03em}
+.progress{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--pri)}
+.drop{border:2px dashed #c7d2fe;border-radius:12px;padding:24px;text-align:center;color:var(--muted);background:#f8faff}
+.drop.on{border-color:var(--pri);background:#eef2ff}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:.9rem}
+.kv b{color:var(--muted);font-weight:600}
+.doc{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted)}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+.toggle{position:relative;width:42px;height:24px;border-radius:999px;background:#d1d5db;border:0;padding:0;flex:none}
+.toggle i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--ok)}.toggle.on i{left:21px}
+.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0}
+.hidden{display:none!important}
+.lead-cards{display:none}
+@media(max-width:640px){.lead-table{display:none}.lead-cards{display:grid;gap:10px}.stats{grid-template-columns:90px 1fr}.kv{grid-template-columns:100px 1fr}.demo{grid-template-columns:1fr}}
+.error{color:var(--bad);font-size:.9rem;margin-top:8px;min-height:1.2em}
+.hint{font-size:.8rem;color:var(--muted)}
+.pre{white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;font-size:.82rem;max-height:420px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.act{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.act b{font-weight:700}
+img.qr{width:200px;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:10px 0;flex-wrap:wrap}
+.pager button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 </style>
 </head>
 <body>
-
-<!-- ============ LOGIN ============ -->
-<div id="login">
-  <div class="brand"><h1>Global Admire</h1><p>AI Sales Agent · Admin Panel</p></div>
-  <div class="card" style="text-align:center">
-    <p style="margin-bottom:16px;color:var(--mut);font-size:14px">Secure admin access — Google login + 2FA protected</p>
-    <button class="gbtn" onclick="location.href='/auth/google'">
-      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.5 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C41.4 35. 43 30.4 43 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-      Sign in with Google
-    </button>
-    <p id="loginErr" class="msg err"></p>
-    <p style="margin-top:14px;font-size:11px;color:var(--mut)">Global Admire Digital Marketing · Mancherial, Telangana</p>
+<!-- ================= LOGIN ================= -->
+<div id="login" class="login">
+  <div class="box">
+    <div class="logo">Global <span>Admire</span> AI Sales Caller</div>
+    <div class="sub">Admin panel · v3 · AI voice sales agent, lead pipeline aur call reports</div>
+    <div id="loginForms"></div>
   </div>
 </div>
 
-<!-- ============ 2FA ============ -->
-<div id="twofa" style="display:none">
-  <div class="brand"><h1>2FA Verify</h1><p>Google Authenticator ka 6-digit code daalo</p></div>
-  <div class="card">
-    <input id="totp" placeholder="123456" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-    <button class="btn" style="width:100%;margin-top:12px" onclick="verify2FA()">Verify & Continue</button>
-    <div id="setupArea" style="display:none;margin-top:18px;text-align:center">
-      <img id="qrImg" style="background:#fff;padding:10px;border-radius:10px;max-width:100%">
-      <p class="mut" style="margin:8px 0">Google Authenticator mein scan karo, phir code daalo</p>
+<!-- ================= APP ================= -->
+<div id="app" class="layout hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><b>Global Admire</b><span>AI Sales Caller · v3</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot" id="sidefoot"></div>
+  </aside>
+  <div class="grow">
+    <div class="topbar">
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <div class="crumb" id="crumb">Dashboard</div>
+      <div class="grow"></div>
+      <span id="modePill"></span>
+      <span id="ssePill" class="pill gray"><span class="dot"></span> live</span>
+      <span id="userBox" class="row"></span>
     </div>
-    <p id="faErr" class="msg err"></p>
-    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="location.href='/auth/google'">Login again</button>
+    <main class="main" id="page"></main>
   </div>
 </div>
-
-<!-- ============ ADMIN APP ============ -->
-<div id="app">
-<header>
-  <div class="h-left"><span class="dot"></span><b>Global Admire — AI Sales Agent</b><span class="mut" id="testBadge" style="display:none">TEST MODE</span></div>
-  <div class="h-right">
-    <span class="mut" id="whoami"></span>
-    <button class="btn ghost" onclick="logout()">Logout</button>
-  </div>
-</header>
-<main>
-  <nav id="nav">
-    <button data-v="dash" class="active">📊 Dashboard</button>
-    <button data-v="leads">📞 Leads</button>
-    <button data-v="calls">🎧 Call Logs</button>
-    <button data-v="train">🎓 Train Agent</button>
-    <button data-v="cfg">⚙️ Agent Config</button>
-    <button data-v="audit">🛡️ Audit Log</button>
-    <button data-v="sec">🔐 Security</button>
-  </nav>
-  <div class="content" id="content"></div>
-</main>
-</div>
-
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer" role="dialog" aria-label="Details"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
-/* ============ state & helpers ============ */
-let ME=null, VIEW='dash', LEADS=[], CFG=null;
-const $=(s)=>document.querySelector(s);
-const content=$('#content');
-const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function msg(html,ok=true){return `<div class="msg ${ok?'ok':'err'}">${esc(html)}</div>`}
-async function api(path,opts={}){
-  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
-  if(r.status===401){location.href='/login';throw new Error('login');}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||r.status);
-  return j;
+'use strict';
+/* ================= utils ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (d) => { if (!d) return '-'; const x = new Date(d); if (isNaN(x)) return '-'; return x.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) + ' IST'; };
+const fmtDay = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 6, 0)).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); };
+const fmtDur = (s) => (s == null ? '-' : `${Math.floor(s / 60)}m ${s % 60}s`);
+const STATUS = { new: ['New', 'gray'], calling: ['Calling', 'info'], called: ['Called', 'gray'], interested: ['Interested', 'ok'], callback: ['Callback', 'pri'], not_interested: ['Not interested', 'bad'], dnc: ['DNC', 'bad'], no_answer: ['No answer', 'warn'], failed: ['Failed', 'bad'] };
+const OUTCOME = { interested: ['Interested', 'ok'], callback: ['Callback', 'pri'], not_interested: ['Not interested', 'bad'], dnc: ['DNC', 'bad'], no_answer: ['No answer', 'warn'], busy: ['Busy', 'warn'], failed: ['Failed', 'bad'], called: ['Called', 'gray'] };
+const MODE = { live: ['Live', 'ok'], simulated: ['Simulated', 'info'], practice: ['Practice', 'pri'], stale: ['Stale', 'warn'] };
+const STAGE = { greeting: 'Greeting', permission: 'Permission', discovery: 'Discovery', pitch: 'Pitch', objection: 'Objection', close: 'Close', wrapup: 'Wrap-up' };
+const ROLE = { owner: 'Owner', admin: 'Admin', viewer: 'Viewer' };
+// per-day chart ka x-axis label: "8", "9"... mahina sirf pehle label ya month badalne par
+const AXIS_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function axisDay(day, i) {
+  const t = new Date(day + 'T00:00:00Z');
+  if (isNaN(t)) return day;
+  return String(t.getUTCDate());
 }
-async function refreshMe(){ME=await api('/api/me');$('#whoami').textContent=ME.email+(ME.role==='owner'?' · owner':'');}
+const RANK = { viewer: 0, admin: 1, owner: 2 };
+const badge = (map, k) => { const [l, c] = map[k] || [k || '-', 'gray']; return `<span class="badge ${c}">${esc(l)}</span>`; };
+const pill = (map, k) => { const [l, c] = map[k] || [k || '-', 'gray']; return `<span class="pill ${c}">${esc(l)}</span>`; };
+const can = (role) => RANK[S.admin?.role] >= RANK[role];
+const isPracticeLead = (l) => !!l.isPractice;
 
-/* ============ boot ============ */
-(async function boot(){
-  try{
-    const h=await api('/health');
-    if(h.testMode){$('#testBadge').style.display='inline'}
-    await refreshMe();
-    $('#login').style.display='none';$('#app').style.display='block';
-    loadView('dash');
-  }catch(e){
-    // 2FA pending check
-    const c=document.cookie;
-    if(c.includes('gadm_partial')){
-      $('#login').style.display='none';$('#twofa').style.display='flex';
-      try{await maybeStartSetup()}catch{}
-    } else { $('#loginErr').textContent='Please login with Google'; }
+/* ================= api ================= */
+async function api(path, opts = {}) {
+  const r = await fetch('/api' + path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
+  let d = {}; try { d = await r.json(); } catch { /* empty */ }
+  if (!r.ok) { const e = new Error(d.message || d.error || `HTTP ${r.status}`); e.status = r.status; e.data = d; throw e; }
+  return d;
+}
+const post = (p, body) => api(p, { method: 'POST', body: JSON.stringify(body || {}) });
+const put = (p, body) => api(p, { method: 'PUT', body: JSON.stringify(body || {}) });
+const patch = (p, body) => api(p, { method: 'PATCH', body: JSON.stringify(body || {}) });
+const del = (p) => api(p, { method: 'DELETE' });
+async function upload(path, formData) {
+  const r = await fetch('/api' + path, { method: 'POST', body: formData, credentials: 'same-origin' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+/* ================= state ================= */
+const S = { admin: null, session: null, testMode: false, methods: null, page: '', sse: null, sseOn: false, activity: [], nav: [] };
+
+/* ================= toast / modal / drawer ================= */
+function toast(msg, type = '') { const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => el.remove(), type === 'bad' ? 6000 : 3500); }
+function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('show'); const f = $('#modalBox input, #modalBox select, #modalBox textarea'); if (f) f.focus(); }
+function closeModal() { $('#modal').classList.remove('show'); }
+function openDrawer(html) { $('#drawer').innerHTML = html; $('#drawer').classList.add('open'); $('#overlay').classList.add('show'); }
+function closeDrawer() { $('#drawer').classList.remove('open'); $('#overlay').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#overlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+const errBox = (id, msg) => { const el = $('#' + id); if (el) el.textContent = msg || ''; };
+
+/* ================= auth ================= */
+async function loadMethods() { S.methods = await api('/auth/methods'); return S.methods; }
+function showLogin(mode, msg) {
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  if (S.sse) { S.sse.close(); S.sse = null; }
+  const m = S.methods || {};
+  let html = '';
+  if (mode === 'setup') {
+    html = `<h2>Pehli baar setup</h2><p class="muted">Abhi koi admin account nahi hai. Owner account banao - iske baad naye admin sirf owner ke invite se banenge.</p>
+      <form id="fSetup"><label>Naam</label><input id="s-name" required maxlength="80"><label>Email</label><input id="s-email" type="email" required><label>Password</label><input id="s-pass" type="password" required minlength="10" autocomplete="new-password"><small class="hint">Min 10 chars, ek letter + ek digit</small><div class="error" id="eSetup"></div><button class="pri" type="submit" style="width:100%;margin-top:12px">Owner account banao</button></form>`;
+  } else if (mode === '2fa') {
+    html = `<h2>2FA verify karo</h2><p class="muted">Authenticator app (Google Authenticator / Authy) ka 6-digit code enter karo.</p>
+      <form id="f2fa"><label>6-digit code</label><input id="t-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"><div class="error" id="e2fa"></div><button class="pri" type="submit" style="width:100%;margin-top:12px">Verify</button></form>
+      <p style="margin-top:12px;text-align:center"><a href="#" id="t-logout">Dusra account use karo</a></p>`;
+  } else if (mode === 'changepw') {
+    html = `<h2>Naya password set karo</h2><p class="muted">${S.admin?.mustChangePassword ? 'Aapko temporary password mila tha - pehli login par naya password set karna zaroori hai.' : 'Password policy: min 10 chars, ek letter + ek digit.'}</p>
+      <form id="fCp"><label>Abhi ka password</label><input id="c-cur" type="password" required autocomplete="current-password"><label>Naya password</label><input id="c-new" type="password" required minlength="10" autocomplete="new-password"><div class="error" id="eCp"></div><button class="pri" type="submit" style="width:100%;margin-top:12px">Password badlo</button></form>
+      <p style="margin-top:12px;text-align:center"><a href="#" id="t-logout">Logout</a></p>`;
+  } else {
+    html = `<h2>Login</h2>
+      <form id="fLogin"><label>Email</label><input id="l-email" type="email" required autocomplete="username"><label>Password</label><input id="l-pass" type="password" required autocomplete="current-password"><div class="error" id="eLogin"></div><button class="pri" type="submit" style="width:100%;margin-top:12px">Login</button></form>
+      ${m.google ? `<button style="width:100%;margin-top:10px" id="bGoogle">Google se login</button>` : ''}
+      ${m.test ? `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="hint" style="margin-bottom:6px">TEST MODE demo login (simulator se calls, real keys ki zaroorat nahi):</div><div class="demo"><button data-role="owner">Owner</button><button data-role="admin">Admin</button><button data-role="viewer">Viewer</button></div>` : ''}`;
+    if (!m.password && !m.google && !m.test) html = `<h2>Login band hai</h2><p class="muted">Koi login method configure nahi hai. Server admin se contact karo (ADMIN_EMAIL / ADMIN_PASSWORD ya GOOGLE_CLIENT_ID set karo).</p>`;
   }
-})();
-
-async function maybeStartSetup(){
-  try{
-    const r=await fetch('/api/2fa/setup',{method:'POST'});
-    if(r.ok){
-      const j=await r.json();
-      if(j.tmpToken){window.tmpToken=j.tmpToken;$('#qrImg').src=j.qr;$('#setupArea').style.display='block';}
-    } else if(r.status===401){location.href='/login';}
-  }catch{}
+  $('#loginForms').innerHTML = html;
+  if (msg) toast(msg, 'bad');
+  const f = $('#fSetup'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); await guard('eSetup', 's-submit', async () => { const r = await post('/auth/setup', { name: $('#s-name').value, email: $('#s-email').value, password: $('#s-pass').value }); S.admin = r.admin; await enterApp(); }); });
+  const fl = $('#fLogin'); if (fl) fl.addEventListener('submit', async e => { e.preventDefault(); await guard('eLogin', null, async () => { const r = await post('/auth/login', { email: $('#l-email').value, password: $('#l-pass').value }); S.admin = r.admin; S.session = { twofa: !r.twofaRequired }; if (r.mustChangePassword) return showLogin('changepw'); if (r.twofaRequired) return showLogin('2fa'); await enterApp(); }); });
+  $$('[data-role]').forEach(b => b.addEventListener('click', async () => { b.disabled = true; try { const r = await post('/auth/test-login', { role: b.dataset.role }); S.admin = r.admin; S.session = { twofa: true }; await enterApp(); } catch (e) { toast(e.message, 'bad'); } b.disabled = false; }));
+  const bg = $('#bGoogle'); if (bg) bg.addEventListener('click', () => { location.href = '/api/auth/google'; });
+  const f2 = $('#f2fa'); if (f2) f2.addEventListener('submit', async e => { e.preventDefault(); await guard('e2fa', null, async () => { const r = await post('/auth/2fa/verify', { code: $('#t-code').value }); S.session.twofa = true; if (S.admin.mustChangePassword) return showLogin('changepw'); await enterApp(); }); });
+  const fc = $('#fCp'); if (fc) fc.addEventListener('submit', async e => { e.preventDefault(); await guard('eCp', null, async () => { await post('/auth/change-password', { currentPassword: $('#c-cur').value, newPassword: $('#c-new').value }); S.admin.mustChangePassword = false; toast('Password badal gaya', 'ok'); await enterApp(); }); });
+  const lo = $('#t-logout'); if (lo) lo.addEventListener('click', async e => { e.preventDefault(); try { await post('/auth/logout'); } catch { /* ignore */ } S.admin = null; await loadMethods().catch(() => {}); showLogin('login'); });
 }
-async function verify2FA(){
-  const code=$('#totp').value.trim();
-  if(!/^\d{6}$/.test(code)){$('#faErr').textContent='6 digit code daalo';return}
-  try{
-    let r=await api('/api/2fa/verify',{method:'POST',body:JSON.stringify({code})});
-  }catch(e){
-    if(e.message==='not_enabled'){
-      // setup flow: enable 2FA with the entered code
-      if(!window.tmpToken){$('#faErr').textContent='Pehle QR scan karo';return}
-      try{
-        r=await api('/api/2fa/enable',{method:'POST',body:JSON.stringify({tmpToken:window.tmpToken,code})});
-      }catch(e2){$('#faErr').textContent='Galat code: '+e2.message;return}
-    } else {$('#faErr').textContent='Galat code';return}
+async function guard(errId, btnSel, fn) {
+  const b = btnSel ? $(btnSel) : null; if (b) b.disabled = true;
+  errBox(errId, '');
+  try { await fn(); } catch (e) { errBox(errId, e.message); } finally { if (b) b.disabled = false; }
+}
+async function enterApp() {
+  const me = await api('/auth/me');
+  S.admin = me.admin; S.session = me.session; S.testMode = me.testMode;
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  S.personas = []; api('/simulate/personas').then(r => { S.personas = r.personas || []; }).catch(() => {});
+  renderShell();
+  openSse();
+  if (!location.hash || location.hash === '#') location.hash = '#/dashboard';
+  route();
+}
+async function boot() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('login')) { const map = { google_failed: 'Google login fail ho gaya', not_invited: 'Ye Google account admin list me nahi hai - owner se invite karwao', inactive: 'Account deactivate hai', state_mismatch: 'Login session expire - dobara try karo', no_email: 'Google se email nahi mili' }; toast(map[q.get('login')] || 'Login fail', 'bad'); history.replaceState(null, '', location.pathname); }
+  try { await loadMethods(); } catch { /* server down */ }
+  try { const me = await api('/auth/me'); S.admin = me.admin; S.session = me.session; S.testMode = me.testMode; if (me.admin.mustChangePassword) return showLogin('changepw'); if (me.admin.twofaEnabled && !me.session.twofa) return showLogin('2fa'); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); renderShell(); openSse(); if (!location.hash || location.hash === '#') location.hash = '#/dashboard'; route(); }
+  catch (e) { showLogin(S.methods?.needsSetup ? 'setup' : 'login'); }
+}
+
+/* ================= shell / router ================= */
+const NAV = [
+  { sec: 'Overview' }, { id: 'dashboard', label: 'Dashboard', ic: '▦' },
+  { sec: 'Calling' }, { id: 'leads', label: 'Leads', ic: '☰' }, { id: 'calls', label: 'Call Logs', ic: '≣' }, { id: 'studio', label: 'Call Studio', ic: '▶' }, { id: 'dnc', label: 'DNC List', ic: '⊘' },
+  { sec: 'Agent' }, { id: 'train', label: 'Train Agent', ic: '✎' }, { id: 'knowledge', label: 'Knowledge', ic: '▣' }, { id: 'config', label: 'Agent Config', ic: '⚙' },
+  { sec: 'System' }, { id: 'pipeline', label: 'Pipeline', ic: '⇄' }, { id: 'team', label: 'Team', ic: '☺', minRole: 'admin' }, { id: 'security', label: 'Security', ic: '♨' },
+];
+function renderShell() {
+  S.nav = NAV.filter(n => !n.minRole || can(n.minRole));
+  $('#nav').innerHTML = S.nav.map(n => n.sec ? `<div class="sec">${n.sec}</div>` : `<a href="#/${n.id}" data-page="${n.id}"><span class="ic">${n.ic}</span>${n.label}</a>`).join('');
+  $('#modePill').innerHTML = S.testMode ? `<span class="pill warn" title="Demo login khula hai, calls simulator se">TEST MODE</span>` : `<span class="pill ok">LIVE</span>`;
+  $('#userBox').innerHTML = `<span class="badge pri">${esc(ROLE[S.admin.role] || S.admin.role)}</span><span title="${esc(S.admin.email)}">${esc(S.admin.name || S.admin.email)}</span><button class="sm" id="bLogout">Logout</button>`;
+  $('#sidefoot').innerHTML = `${esc(S.admin.email)}<br>${S.session?.viaKey ? 'API key session' : 'Cookie session · 12h'}${S.testMode ? '<br><b style="color:#fbbf24">Demo data (in-memory)</b>' : ''}`;
+  $('#bLogout').addEventListener('click', async () => { try { await post('/auth/logout'); } catch { /* ignore */ } S.admin = null; await loadMethods().catch(() => {}); showLogin('login'); });
+}
+$('#burger').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+document.addEventListener('click', e => { if (e.target.closest('#nav a')) $('#sidebar').classList.remove('open'); });
+function openSse() {
+  try {
+    S.sse = new EventSource('/api/events');
+    S.sse.onopen = () => setSse(true);
+    S.sse.onerror = () => setSse(false);
+    S.sse.addEventListener('call.completed', e => {
+      let d = {}; try { d = JSON.parse(e.data); } catch { /* ignore */ }
+      S.activity.unshift({ ...d, at: Date.now() }); S.activity = S.activity.slice(0, 30);
+      if (S.page === 'dashboard') { const el = $('#activity'); if (el) el.innerHTML = activityHtml(); }
+      if (S.page === 'leads') { const b = $('#leadsRefresh'); if (b) b.classList.remove('hidden'); }
+      toast(`${d.name || 'Lead'}: ${d.outcome || 'call'} (${d.status || ''})`, d.outcome === 'interested' ? 'ok' : '');
+    });
+  } catch { /* SSE unsupported */ }
+}
+function setSse(on) { S.sseOn = on; $('#ssePill').className = 'pill ' + (on ? 'ok' : 'bad'); $('#ssePill').innerHTML = `<span class="dot ${on ? 'ok' : 'bad'}"></span> ${on ? 'live' : 'offline'}`; }
+const PAGES = {};
+async function route() {
+  const id = (location.hash.replace(/^#\//, '') || 'dashboard').split('/')[0];
+  S.page = PAGES[id] ? id : 'dashboard';
+  const item = S.nav.find(n => n.id === S.page);
+  $('#crumb').textContent = item ? item.label : 'Dashboard';
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.page === S.page));
+  window.scrollTo(0, 0);
+  try { await PAGES[S.page](); } catch (e) {
+    if (e.status === 401) return showLogin('login');
+    // role / access error ko friendly notice dikhao (viewer ke liye admin-only pages)
+    if (e.status === 403) return $('#page').innerHTML = `<div class="card"><h2>Access nahi hai</h2><p class="muted">Ye section aapke role (<b>${esc(ROLE[S.admin?.role] || S.admin?.role || '-')}</b>) ke liye nahi khulta. ${esc(e.message)}</p><button onclick="location.hash='#/dashboard'">Dashboard par jao</button></div>`;
+    $('#page').innerHTML = `<div class="card"><h2>Error</h2><p class="error">${esc(e.message)}</p><button onclick="route()">Retry</button></div>`;
   }
-  location.href='/admin';
 }
-$('#totp')?.addEventListener('keydown',e=>{if(e.key==='Enter')verify2FA()});
-function logout(){fetch('/auth/logout',{method:'POST'}).finally(()=>location.href='/login')}
+window.addEventListener('hashchange', route);
+const pageHtml = (title, tools, body) => `<div class="card" style="padding:12px 16px;margin-bottom:14px"><div class="row between"><h2 style="margin:0">${title}</h2><div class="row">${tools || ''}</div></div></div>${body}`;
+const activityHtml = () => S.activity.length ? S.activity.slice(0, 8).map(a => `<div class="act"><span class="pill ${a.outcome === 'interested' ? 'ok' : a.outcome === 'dnc' || a.outcome === 'not_interested' ? 'bad' : 'gray'}" style="flex:none">${esc(a.outcome || '-')}</span><div class="grow"><b>${esc(a.name || 'Unknown')}</b> <span class="muted">${esc(a.mode || '')}${a.qa != null ? ` · QA ${a.qa}` : ''}</span></div><small class="muted">${fmtDate(a.at)}</small></div>`).join('') : '<div class="empty">Abhi koi call nahi - Call Studio ya "Call now" se ek call chalao</div>';
 
-/* ============ nav ============ */
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');VIEW=b.dataset.v;loadView(VIEW);
-});
-function loadView(v){
-  ({dash:renderDash,leads:renderLeads,calls:renderCalls,train:renderTrain,cfg:renderCfg,audit:renderAudit,sec:renderSec}[v]||renderDash)();
+/* ================= shared: replay + QA ================= */
+function replayHtml(rounds, qa) {
+  const list = Array.isArray(rounds) ? rounds : [];
+  return `<div class="rounds">${list.map(r => `<div class="round ${r.ok === false ? 'bad' : ''}"><div class="stage">${esc(STAGE[r.stage] || r.stage || '-')}</div><div><div class="a"><div class="m">AGENT${r.ok === false ? ' · weak line' : ''}</div>${esc(r.agent)}</div>${r.customer ? `<div class="u"><div class="m">CUSTOMER · ${esc(r.intent || '')}</div>${esc(r.customer)}</div>` : ''}</div></div>`).join('') || '<div class="empty">Is call me conversation rounds nahi hain (no-answer / voicemail / stale)</div>'}</div>`
+    + `<h3 style="margin-top:16px">QA checklist <span class="badge ${qa?.score >= 80 ? 'ok' : qa?.score >= 60 ? 'warn' : 'bad'}">${qa?.score ?? 0}/100</span></h3><div class="qa">${(qa?.checks || []).map(c => `<div class="c ${c.pass ? 'p' : 'f'}"><i>${c.pass ? '✓' : '✕'}</i><div>${esc(c.label)}${c.note ? `<div class="hint">${esc(c.note)}</div>` : ''}</div></div>`).join('') || '<div class="muted">Koi check nahi (no-answer / stale call)</div>'}</div>`;
 }
 
-/* ============ DASHBOARD ============ */
-async function renderDash(){
-  content.innerHTML='<h2>📊 Dashboard</h2><p class="mut">Loading...</p>';
-  const [stats,cfg]=await Promise.all([api('/api/stats'),api('/api/agent/config')]);
-  CFG=cfg;
-  const callState=cfg.callingEnabled?`<span style="color:var(--acc2)">ON</span> (${cfg.callStartHour}:00–${cfg.callEndHour}:00, ${cfg.dailyCallLimit}/day)`:`<span style="color:var(--bad)">PAUSED</span>`;
-  content.innerHTML=`
-  <h2>📊 Dashboard</h2>
-  <div class="grid">
-    <div class="stat"><div class="n">${stats.total||0}</div><div class="l">Total Leads</div></div>
-    <div class="stat"><div class="n" style="color:var(--acc2)">${stats.interested||0}</div><div class="l">Interested</div></div>
-    <div class="stat"><div class="n">${stats.calls||0}</div><div class="l">Calls Logged</div></div>
-    <div class="stat"><div class="n">${stats.todayCalls||0}</div><div class="l">Today's Calls</div></div>
-  </div>
-  <div class="section"><h3>🤖 Agent Status</h3>
-    <div class="row"><div class="f">Calling: <b>${callState}</b></div></div>
-    <div class="row"><div class="f">Agent: <b>${esc(cfg.agentName)}</b> (${esc(cfg.agentPersona||'')})</div></div>
-    <div class="row">
-      <button class="btn ${cfg.callingEnabled?'red':'green'}" onclick="toggleCalling(${!cfg.callingEnabled})">${cfg.callingEnabled?'⏸ Pause Calling':'▶ Resume Calling'}</button>
-      <button class="btn ghost" onclick="loadView('leads')">Find Leads →</button>
+/* ================= Dashboard ================= */
+PAGES.dashboard = async () => {
+  const d = await api('/stats');
+  const st = Object.fromEntries(d.leads.byStatus.map(x => [x.status, x.n]));
+  const today = d.perDay[d.perDay.length - 1];
+  const maxCalls = Math.max(1, ...d.perDay.map(p => p.calls));
+  const outTotal = d.outcomes.reduce((a, b) => a + b.n, 0);
+  const colors = { interested: '#059669', callback: '#4f46e5', not_interested: '#9ca3af', dnc: '#dc2626', no_answer: '#f59e0b', busy: '#0ea5e9', failed: '#ef4444', called: '#cbd5e1' };
+  const C = 2 * Math.PI * 42; let off = 0;
+  const segs = d.outcomes.filter(o => o.n).map(o => { const len = C * o.n / Math.max(1, outTotal); const s = `<circle r="42" cx="60" cy="60" fill="none" stroke="${colors[o.outcome]}" stroke-width="16" stroke-dasharray="${Math.max(0, len - 1)} ${C - Math.max(0, len - 1)}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off += len; return s; }).join('');
+  const f = d.funnel; const pct = (n) => Math.round(100 * n / Math.max(1, f.total));
+  const win = d.config.window;
+  $('#page').innerHTML = `
+    <div class="grid grid4">
+      <div class="card kpi"><div class="l">Leads</div><div class="v">${d.leads.total}</div><div class="s">${f.contacted} contacted · ${st.new || 0} new · ${d.leads.dnc} DNC</div></div>
+      <div class="card kpi"><div class="l">Interested + callback</div><div class="v" style="color:var(--ok)">${(st.interested || 0) + (st.callback || 0)}</div><div class="s">${f.responded} respond kiye · ${f.total ? Math.round(100 * (st.interested || 0) / Math.max(1, f.total)) : 0}% interested</div></div>
+      <div class="card kpi"><div class="l">Calls aaj (IST)</div><div class="v">${today.calls}<span class="hint" style="font-size:.9rem"> / ${d.config.dailyCallLimit}</span></div><div class="s">${d.calls.total} total · ${d.calls.practice} practice</div></div>
+      <div class="card kpi"><div class="l">QA score (7 din)</div><div class="v">${d.calls.last7.qaAvg}</div><div class="progress" style="margin-top:6px"><i style="width:${d.calls.last7.qaAvg}%"></i></div><div class="s">${d.calls.last7.calls} calls · ${d.calls.last7.live} live</div></div>
     </div>
-    <p class="mut">Status breakdown: ${Object.entries(stats.byStatus||{}).map(([k,v])=>`${k}=${v}`).join(' · ')||'empty'}</p>
-  </div>
-  <div class="section"><h3>🔥 Hot Leads (interested/callback)</h3><div id="hotleads">Loading…</div></div>`;
-  const hot=await api('/api/leads?status=interested&limit=10');
-  const cb=await api('/api/leads?status=callback&limit=10');
-  $('#hotleads').innerHTML=(hot.concat(cb).length? `<div class="tblwrap"><table><tr><th>Business</th><th>Phone</th><th>Status</th><th>Summary</th></tr>
-  ${hot.concat(cb).slice(0,15).map(l=>`<tr><td><b>${esc(l.name)}</b><div class="mut">${esc(l.category)} · ${esc(l.city)}</div></td><td>${esc(l.phone)}</td><td><span class="badge b-${esc(l.status)}">${esc(l.status)}</span></td><td>${esc((l.summary||'').slice(0,80))}</td></tr>`).join('')}</table></div>`:'<p class="mut">Abhi koi hot lead nahi.</p>');
+    <div class="grid grid3" style="margin-top:14px">
+      <div class="card"><h2>Lead funnel</h2><div class="funnel">
+        ${[['Total leads', f.total], ['Contacted', f.contacted], ['Responded', f.responded], ['Interested / callback', f.interested]].map(([l, n]) => `<div class="f"><i style="width:${pct(n)}%"></i><span><span>${l}</span><span>${n} (${pct(n)}%)</span></span></div>`).join('')}
+      </div><p class="hint" style="margin-top:10px">Status: ${Object.entries(STATUS).map(([k, [l]]) => `${l} <b>${st[k] || 0}</b>`).join(' · ')}</p></div>
+      <div class="card"><h2>Outcomes (30 din)</h2>${outTotal ? `<div class="row" style="align-items:center;gap:16px"><div style="position:relative;width:120px;height:120px;flex:none"><svg viewBox="0 0 120 120" width="120" height="120">${segs}</svg><div class="c" style="inset:0;display:grid;place-items:center;font-weight:800">${outTotal}</div></div><div class="grow">${d.outcomes.filter(o => o.n).map(o => `<div class="row between" style="font-size:.88rem;padding:2px 0"><span><span class="dot" style="background:${colors[o.outcome]}"></span> ${esc(OUTCOME[o.outcome][0])}</span><b>${o.n}</b></div>`).join('')}</div></div>` : '<div class="empty">Abhi koi call outcome nahi</div>'}</div>
+      <div class="card"><h2>Calls per day (IST)</h2><div class="bars">${d.perDay.map((p, idx) => `<div class="b" title="${p.day}: ${p.calls} calls, QA ${p.qa}"><em>${p.calls || ''}</em><i style="height:${Math.round(100 * p.calls / maxCalls)}%"></i><span>${axisDay(p.day, idx)}</span></div>`).join('')}</div><p class="hint">${d.perDay.length ? `${fmtDay(d.perDay[0].day)} – ${fmtDay(d.perDay[d.perDay.length - 1].day)} · ` : ''}Green tick = interested/callback us din: ${d.perDay.map(p => p.interested).reduce((a, b) => a + b, 0)}</p></div>
+    </div>
+    <div class="grid grid2" style="margin-top:14px">
+      <div class="card"><h2>Hot leads <a href="#/leads" class="badge pri" style="font-size:.75rem">Sab dekho</a></h2>${d.hotLeads.length ? `<div class="table-wrap"><table><thead><tr><th>Lead</th><th>Status</th><th>QA</th><th>Callback</th></tr></thead><tbody>${d.hotLeads.map(l => `<tr class="click" onclick="openLead('${l._id}')"><td><b>${esc(l.name)}</b><div class="hint">${esc(l.category || '')} · ${esc(l.city || '')}</div></td><td>${badge(STATUS, l.status)}</td><td>${l.qaScore ?? '-'}${l.attempts ? `<div class="hint">${l.attempts} attempt</div>` : ''}</td><td>${fmtDate(l.callbackAt)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Abhi interested/callback lead nahi</div>'}</div>
+      <div class="card"><h2>Agent & scheduler ${d.config.callingEnabled ? pill({ ok: ['ON', 'ok'] }, 'ok') : pill({ x: ['PAUSED', 'warn'] }, 'x')}</h2>
+        <dl class="stats"><dt>Agent</dt><dd>${esc(d.config.agentName)} · AI disclosure: ${d.config.aiDisclosure === 'upfront' ? 'shuruat me' : 'poochhne par'}</dd><dt>Calling window</dt><dd>${win.open ? `<span class="badge ok">OPEN</span>` : `<span class="badge warn">BAND</span> <small>${esc(win.reason || '')}</small>`}</dd><dt>Aaj ki limit</dt><dd>${today.calls} / ${d.config.dailyCallLimit}</dd><dt>Mode</dt><dd>${S.testMode ? 'Simulator (11 personas)' : 'Live Vapi calls'}</dd></dl>
+        <h2 style="margin-top:16px">Live activity</h2><div id="activity">${activityHtml()}</div></div>
+    </div>`;
+};
+
+/* ================= Leads ================= */
+S.leads = { search: '', status: '', source: '', sort: 'score', page: 1, limit: 25, practice: false };
+PAGES.leads = async () => {
+  const q = S.leads;
+  const tools = `${can('admin') ? `<button class="pri" id="bFind">Find leads</button><button id="bAdd">Add lead</button>` : ''}<a href="/api/leads/export.csv${q.search || q.status ? `?${new URLSearchParams({ search: q.search, status: q.status })}` : ''}" download><button>Export CSV</button></a>${can('admin') ? `<button id="bPractice" class="${q.practice ? 'pri' : ''}">${q.practice ? 'Practice leads dikh rahe' : 'Practice leads'}</button>` : ''}`;
+  $('#page').innerHTML = pageHtml('Leads', tools, `<div class="card">
+    <div class="row"><input id="q" placeholder="Naam, phone, category, city..." value="${esc(q.search)}" style="max-width:320px"><select id="src" style="max-width:160px"><option value="">Source: all</option>${['google', 'manual', 'import', 'test', 'practice'].map(s => `<option ${q.source === s ? 'selected' : ''}>${s}</option>`).join('')}</select><select id="sort" style="max-width:180px">${[['score', 'Score (high→low)'], ['recent', 'Recent'], ['name', 'Name'], ['attempts', 'Attempts'], ['callback', 'Callback time']].map(([v, l]) => `<option value="${v}" ${q.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="grow"></span><button id="leadsRefresh" class="sm pri hidden">Naya data — refresh</button></div>
+    <div class="row" id="chips" style="margin-top:10px"></div>
+    <div id="leadsBody"></div><div class="pager" id="pager"></div></div>`);
+  $('#q').addEventListener('input', debounce(() => { q.search = $('#q').value; q.page = 1; loadLeads(); }, 300));
+  $('#src').addEventListener('change', () => { q.source = $('#src').value; q.page = 1; loadLeads(); });
+  $('#sort').addEventListener('change', () => { q.sort = $('#sort').value; loadLeads(); });
+  $('#leadsRefresh').addEventListener('click', () => { $('#leadsRefresh').classList.add('hidden'); loadLeads(); });
+  const bf = $('#bFind'); if (bf) bf.addEventListener('click', () => openFind());
+  const ba = $('#bAdd'); if (ba) ba.addEventListener('click', () => openAddLead());
+  const bp = $('#bPractice'); if (bp) bp.addEventListener('click', () => { q.practice = !q.practice; q.page = 1; PAGES.leads(); });
+  await loadLeads();
+};
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+async function loadLeads() {
+  const q = S.leads;
+  const d = await api(`/leads?${new URLSearchParams({ search: q.search, status: q.status, source: q.source, sort: q.sort, page: q.page, limit: q.limit, practice: q.practice ? '1' : '' })}`);
+  const chips = [['', 'All', d.total], ...['new', 'calling', 'callback', 'interested', 'not_interested', 'dnc', 'failed'].map(s => [s, STATUS[s][0], d.counts[s] || 0])];
+  $('#chips').innerHTML = chips.map(([k, l, n]) => `<button class="sm ${q.status === k ? 'pri' : ''}" data-st="${k}">${l} <b>${n}</b></button>`).join(' ');
+  $$('#chips button').forEach(b => b.addEventListener('click', () => { q.status = b.dataset.st; q.page = 1; loadLeads(); }));
+  const rows = d.leads.map(l => `<tr class="click" onclick="openLead('${l._id}')" data-id="${l._id}">
+    <td><b>${esc(l.name)}</b><div class="hint">${esc(l.category || '-')} · ${esc(l.city || '-')}${l.source ? ` · <span class="badge gray">${esc(l.source)}</span>` : ''}</div></td>
+    <td>${esc(l.phone)}</td><td>${badge(STATUS, l.status)}</td><td>${l.score ?? '-'}${l.attempts ? `<div class="hint">${l.attempts} attempt</div>` : ''}</td>
+    <td>${badge(OUTCOME, l.lastOutcome)}</td><td>${fmtDate(l.callbackAt)}</td><td>${fmtDate(l.updatedAt)}</td>
+    <td>${can('admin') && !['dnc', 'calling'].includes(l.status) ? `<button class="sm ok" onclick="event.stopPropagation();callNow('${l._id}','${esc(l.name)}')">Call now</button>` : ''}</td></tr>`).join('');
+  $('#leadsBody').innerHTML = d.leads.length ? `<div class="table-wrap lead-table"><table><thead><tr><th>Lead</th><th>Phone</th><th>Status</th><th>Score</th><th>Last outcome</th><th>Callback</th><th>Updated</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="lead-cards">${d.leads.map(l => `<div class="card" style="box-shadow:none"><div class="row between"><b>${esc(l.name)}</b>${badge(STATUS, l.status)}</div><div class="hint">${esc(l.phone)} · ${esc(l.category || '')} · ${esc(l.city || '')}</div><div class="hint">Score ${l.score ?? '-'} · ${l.attempts || 0} attempts · ${badge(OUTCOME, l.lastOutcome)}</div><div class="row" style="margin-top:8px"><button class="sm" onclick="openLead('${l._id}')">Details</button>${can('admin') && !['dnc', 'calling'].includes(l.status) ? `<button class="sm ok" onclick="callNow('${l._id}','${esc(l.name)}')">Call now</button>` : ''}</div></div>`).join('')}</div>`
+    : `<div class="empty">Koi lead nahi${q.search || q.status ? ' (filter badlo)' : ' - "Find leads" ya "Add lead" se shuru karo'}</div>`;
+  const pg = $('#pager');
+  pg.innerHTML = `<small class="muted">${d.total} leads · page ${d.page}/${d.pages}</small><button class="sm" ${d.page <= 1 ? 'disabled' : ''} id="pPrev">‹ Prev</button><button class="sm" ${d.page >= d.pages ? 'disabled' : ''} id="pNext">Next ›</button>`;
+  const pp = $('#pPrev'), pn = $('#pNext');
+  if (pp) pp.addEventListener('click', () => { q.page--; loadLeads(); });
+  if (pn) pn.addEventListener('click', () => { q.page++; loadLeads(); });
 }
-async function toggleCalling(on){
-  await api('/api/agent/config',{method:'POST',body:JSON.stringify({callingEnabled:on})});
-  renderDash();
+function openFind() {
+  openModal(`<h2>Google Places se leads dhundo</h2><p class="muted">${S.testMode ? 'TEST MODE: sample leads banenge (12 businesses, mixed rating/website).' : 'Google Places API se us category/city ke businesses nikal ke save honge. Website wale skip hote hain (config se badal sakte ho).'}</p>
+    <label>Category</label><input id="f-cat" placeholder="electrician, dentist, salon..." value="electrician"><label>City</label><input id="f-city" placeholder="Mancherial, Ramagundam..." value="Mancherial"><label>Pages (max 5, ~20 leads/page)</label><input id="f-pages" type="number" min="1" max="5" value="2"><div class="error" id="eFind"></div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="f-go">Dhundo</button><button id="f-cancel">Cancel</button></div>`);
+  $('#f-cancel').addEventListener('click', closeModal);
+  $('#f-go').addEventListener('click', async () => { await guard('eFind', '#f-go', async () => { const r = await post('/leads/find', { category: $('#f-cat').value, city: $('#f-city').value, maxPages: Number($('#f-pages').value) }); closeModal(); toast(`${r.saved} naye leads save, ${r.skipped} skip${r.mock ? ' (mock)' : ''}`, 'ok'); loadLeads(); }); });
+}
+function openAddLead() {
+  openModal(`<h2>Manual lead add karo</h2><div class="grid grid2"><div><label>Business name</label><input id="a-name"><label>Phone (10 digit)</label><input id="a-phone" placeholder="9876543210"></div><div><label>Category</label><input id="a-cat" placeholder="electrician"><label>City</label><input id="a-city" placeholder="Mancherial"></div></div><label>Notes</label><textarea id="a-notes" rows="2"></textarea><label class="row" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-web" style="width:auto"> Website hai</label><label class="row" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-practice" style="width:auto"> Practice lead (scheduler/stats me nahi gintha)</label><div class="error" id="eAdd"></div><div class="row" style="margin-top:12px"><button class="pri" id="a-go">Save</button><button id="a-cancel">Cancel</button></div>`);
+  $('#a-cancel').addEventListener('click', closeModal);
+  $('#a-go').addEventListener('click', async () => { await guard('eAdd', '#a-go', async () => { const r = await post('/leads', { name: $('#a-name').value, phone: $('#a-phone').value, category: $('#a-cat').value, city: $('#a-city').value, notes: $('#a-notes').value, website: $('#a-web').checked, practice: $('#a-practice').checked }); closeModal(); toast('Lead save ho gaya', 'ok'); openLead(r.lead._id); if (S.page === 'leads') loadLeads(); }); });
+}
+async function callNow(id, name, opts = {}) {
+  const force = opts.force !== undefined ? opts.force : !S.testMode;
+  if (!S.testMode && !opts.noConfirm) { const ok = confirm(`${name} par ABHI call lagau? (Calling window ke bahar ho toh "force" ki zaroorat hai)`); if (!ok) return; }
+  try {
+    const r = await post(`/leads/${id}/call`, { force, ...(opts.persona ? { persona: opts.persona } : {}) });
+    if (r.simulated) { toast(`${name}: ${r.outcome} (${r.persona}) · QA ${r.qa?.score ?? '-'}`, r.outcome === 'interested' ? 'ok' : ''); openModal(`<h2>Call result: ${badge(OUTCOME, r.outcome)} <small class="muted">${esc(r.persona || '')}</small></h2>${replayHtml(r.rounds, r.qa)}<div class="row" style="margin-top:12px"><button class="pri" onclick="closeModal();openLead('${id}')">Lead kholo</button><button onclick="closeModal()">Close</button></div>`); }
+    else toast(`Live call place ho gayi (id ${r.callId}) - result webhook se aayega`, 'ok');
+    if (S.page === 'leads') loadLeads();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+window.callNow = callNow;
+async function openLead(id) {
+  let d; try { d = await api('/leads/' + id); } catch (e) { return toast(e.message, 'bad'); }
+  const l = d.lead;
+  openDrawer(`<div class="row between"><div><h2 style="margin:0">${esc(l.name)}</h2><div class="hint">${esc(l.category || '-')} · ${esc(l.city || '-')} · <span class="badge gray">${esc(l.source || '-')}</span></div></div><button class="sm" onclick="closeDrawer()">✕</button></div>
+    <div class="row" style="margin:10px 0">${badge(STATUS, l.status)}${badge(OUTCOME, l.lastOutcome)}${l.isPractice ? '<span class="badge pri">PRACTICE</span>' : ''}${d.dnc ? '<span class="badge bad">DNC LIST</span>' : ''}</div>
+    <dl class="kv"><b>Phone</b><dd>${esc(l.phone)}</dd><b>Score</b><dd>${l.score ?? '-'}</dd><b>Attempts</b><dd>${l.attempts || 0}</dd><b>Rating</b><dd>${l.rating ? `${l.rating} (${l.reviews || 0} reviews)` : '-'} · website: ${l.hasWebsite ? 'haan' : 'nahi'}</dd><b>Callback</b><dd>${fmtDate(l.callbackAt)}${l.callbackTime && !/^\d{4}-\d{2}-\d{2}T/.test(String(l.callbackTime)) ? ` <small>(${esc(l.callbackTime)})</small>` : ''}</dd><b>Next call</b><dd>${fmtDate(l.nextCallAt)}</dd><b>Last call</b><dd>${fmtDate(l.calledAt)}</dd>${l.lastError ? `<b>Last error</b><dd class="error">${esc(l.lastError)}</dd>` : ''}<b>Summary</b><dd>${esc(l.summary || '-')}</dd>${l.address ? `<b>Address</b><dd>${esc(l.address)}</dd>` : ''}</dl>
+    ${can('admin') ? `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Actions</h3>
+      <div class="row"><select id="d-persona" style="max-width:220px"><option value="">Persona: auto</option>${(S.personas || []).map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('')}</select><button class="ok" id="d-call" ${['dnc', 'calling'].includes(l.status) || d.dnc ? 'disabled' : ''}>Call now</button>${!S.testMode ? `<label class="row" style="display:flex;gap:6px;margin:0"><input type="checkbox" id="d-force" style="width:auto"> force</label>` : ''}</div>
+      <label>Notes</label><textarea id="d-notes" rows="3">${esc(l.notes || '')}</textarea>
+      <div class="row" style="margin-top:8px"><label style="margin:0">Status</label><select id="d-status" style="max-width:200px">${Object.entries(STATUS).map(([k, [v]]) => `<option value="${k}" ${k === l.status ? 'selected' : ''}>${v}</option>`).join('')}</select><label style="margin:0">Callback</label><input type="datetime-local" id="d-cb" style="max-width:220px"><button id="d-save">Save</button></div>
+      <div class="row" style="margin-top:12px"><button class="bad" id="d-del">Lead delete</button></div><div class="error" id="eDrawer"></div>` : ''}
+    <h3 style="margin-top:16px">Call history (${d.calls.length})</h3>
+    ${d.calls.length ? d.calls.map(c => `<div class="act"><span class="pill ${MODE[c.mode]?.[1] || 'gray'}">${esc(MODE[c.mode]?.[0] || c.mode)}</span><div class="grow"><b>${badge(OUTCOME, c.outcome)}</b> <span class="muted">QA ${c.qa?.score ?? '-'} · ${fmtDur(c.durationSeconds)} · ${esc(c.endedReason || '')}</span><div class="hint">${esc((c.summary || '').slice(0, 120))}</div></div><small class="muted">${fmtDate(c.createdAt)}</small><button class="sm" onclick="openCall('${c._id}')">Replay</button></div>`).join('') : '<div class="muted">Abhi koi call nahi</div>'}
+    <h3 style="margin-top:16px">History</h3>${(l.history || []).slice(-8).reverse().map(h => `<div class="hint">${fmtDate(h.at)} · ${esc(h.action)}${h.outcome ? ` → ${esc(h.outcome)}` : ''}${h.by ? ` (${esc(h.by)})` : ''}${h.notes ? ` · ${esc(h.notes)}` : ''}</div>`).join('') || '<div class="muted">-</div>'}`);
+  const dcb = $('#d-call'); if (dcb) dcb.addEventListener('click', () => callNow(id, l.name, { persona: ($('#d-persona') || {}).value || undefined, force: !S.testMode && !!($('#d-force') || {}).checked }));
+  const ds = $('#d-save'); if (ds) ds.addEventListener('click', async () => { await guard('eDrawer', '#d-save', async () => { const body = { notes: $('#d-notes').value, status: $('#d-status').value }; const cb = $('#d-cb').value; if (cb) body.callbackAt = new Date(cb).toISOString(); if (body.status === 'dnc' && l.status !== 'dnc' && !confirm('DNC list me daalu? Is number par kabhi call nahi hogi.')) return; await patch('/leads/' + id, body); toast('Save ho gaya', 'ok'); openLead(id); if (S.page === 'leads') loadLeads(); }); });
+  const dd = $('#d-del'); if (dd) dd.addEventListener('click', async () => { if (!confirm('Lead aur uski call logs delete karu?')) return; try { await del('/leads/' + id); toast('Lead delete ho gaya', 'ok'); closeDrawer(); if (S.page === 'leads') loadLeads(); } catch (e) { toast(e.message, 'bad'); } });
+}
+window.openLead = openLead;
+
+/* ================= Call Logs ================= */
+S.calls = { outcome: '', mode: '', search: '', page: 1, limit: 25, practice: false };
+PAGES.calls = async () => {
+  const q = S.calls;
+  $('#page').innerHTML = pageHtml('Call Logs', `<button id="c-practice" class="${q.practice ? 'pri' : ''}">${q.practice ? 'Practice calls (dikh rahe)' : 'Practice calls'}</button>`, `<div class="card">
+    <div class="row"><input id="cq" placeholder="Lead, phone, summary, transcript..." value="${esc(q.search)}" style="max-width:320px"><select id="co" style="max-width:180px"><option value="">Outcome: all</option>${Object.entries(OUTCOME).map(([k, [v]]) => `<option value="${k}" ${q.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select><select id="cm" style="max-width:160px"><option value="">Mode: all</option>${Object.entries(MODE).map(([k, [v]]) => `<option value="${k}" ${q.mode === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div id="callsBody"></div><div class="pager" id="cpager"></div></div>`);
+  $('#cq').addEventListener('input', debounce(() => { q.search = $('#cq').value; q.page = 1; loadCalls(); }, 300));
+  $('#co').addEventListener('change', () => { q.outcome = $('#co').value; q.page = 1; loadCalls(); });
+  $('#cm').addEventListener('change', () => { q.mode = $('#cm').value; q.page = 1; loadCalls(); });
+  $('#c-practice').addEventListener('click', () => { q.practice = !q.practice; q.page = 1; PAGES.calls(); });
+  await loadCalls();
+};
+async function loadCalls() {
+  const q = S.calls;
+  const d = await api(`/calls?${new URLSearchParams({ search: q.search, outcome: q.outcome, mode: q.mode, page: q.page, limit: q.limit, practice: q.practice ? '1' : '' })}`);
+  $('#callsBody').innerHTML = d.calls.length ? `<div class="table-wrap"><table><thead><tr><th>Lead</th><th>Outcome</th><th>Mode</th><th>QA</th><th>Duration</th><th>Ended</th><th>When</th><th></th></tr></thead><tbody>${d.calls.map(c => `<tr class="click" onclick="openCall('${c._id}')"><td><b>${esc(c.leadName || 'Unknown')}</b><div class="hint">${esc(c.phone || '')}${c.orphan ? ' · <span class="badge warn">no lead</span>' : ''}</div></td><td>${badge(OUTCOME, c.outcome)}</td><td>${badge(MODE, c.mode)}</td><td>${c.qa?.score ?? '-'}</td><td>${fmtDur(c.durationSeconds)}</td><td class="hint">${esc(c.endedReason || '-')}</td><td>${fmtDate(c.createdAt)}</td><td><button class="sm" onclick="event.stopPropagation();openCall('${c._id}')">Replay</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Koi call log nahi</div>';
+  $('#cpager').innerHTML = `<small class="muted">${d.total} calls · page ${d.page}/${d.pages}</small><button class="sm" ${d.page <= 1 ? 'disabled' : ''} onclick="S.calls.page--;loadCalls()">‹ Prev</button><button class="sm" ${d.page >= d.pages ? 'disabled' : ''} onclick="S.calls.page++;loadCalls()">Next ›</button>`;
+}
+async function openCall(id) {
+  let d; try { d = await api('/calls/' + id); } catch (e) { return toast(e.message, 'bad'); }
+  const c = d.call;
+  const st = c.structured || {};
+  openDrawer(`<div class="row between"><div><h2 style="margin:0">${esc(c.leadName || 'Unknown caller')}</h2><div class="hint">${esc(c.phone || '')} · ${fmtDate(c.createdAt)} · call id ${esc(c.callId || '-')}</div></div><button class="sm" onclick="closeDrawer()">✕</button></div>
+    <div class="row" style="margin:10px 0">${badge(OUTCOME, c.outcome)}${badge(MODE, c.mode)}${c.endedReason ? `<span class="badge gray">${esc(c.endedReason)}</span>` : ''}<span class="badge gray">${fmtDur(c.durationSeconds)}</span>${c.cost != null ? `<span class="badge gray">$${Number(c.cost).toFixed(3)}</span>` : ''}${c.orphan ? '<span class="badge warn">lead nahi mila</span>' : ''}</div>
+    ${c.summary ? `<div class="card" style="box-shadow:none;background:#f8faff;padding:10px"><b>Summary:</b> ${esc(c.summary)}</div>` : ''}
+    <dl class="kv" style="margin-top:10px">${st.callback_time ? `<b>Callback time</b><dd>${esc(st.callback_time)}</dd>` : ''}${st.whatsapp_number ? `<b>WhatsApp</b><dd>${esc(st.whatsapp_number)}</dd>` : ''}${(st.services_wanted || []).length ? `<b>Services</b><dd>${st.services_wanted.map(esc).join(', ')}</dd>` : ''}${st.notes ? `<b>Notes</b><dd>${esc(st.notes)}</dd>` : ''}${d.lead ? `<b>Lead status</b><dd>${badge(STATUS, d.lead.status)} <a href="#" onclick="closeDrawer();openLead('${d.lead._id}');return false">Lead kholo</a></dd>` : ''}</dl>
+    <h3 style="margin-top:12px">Round-by-round replay</h3>${replayHtml(c.rounds, c.qa)}
+    <details style="margin-top:14px"><summary><b>Full transcript</b></summary><div class="pre" style="margin-top:8px">${esc(c.transcript || '(no transcript)')}</div></details>
+    ${can('admin') ? `<div class="row" style="margin-top:12px"><button onclick="closeDrawer();location.hash='#/studio'">Studio me dobara chalao</button><button class="bad" id="cd-del">Call log delete</button></div>` : ''}`);
+  const cd = $('#cd-del'); if (cd) cd.addEventListener('click', async () => { if (!confirm('Ye call log delete karu?')) return; try { await del('/calls/' + id); toast('Call log delete ho gaya', 'ok'); closeDrawer(); if (S.page === 'calls') loadCalls(); } catch (e) { toast(e.message, 'bad'); } });
+}
+window.openCall = openCall;
+
+/* ================= Call Studio ================= */
+S.studio = { persona: 'interested', name: 'Sharma Electricals', category: 'electrician', city: 'Mancherial', hasWebsite: false, aiDisclosure: '', extra: '' };
+PAGES.studio = async () => {
+  if (!S.personas) { try { S.personas = (await api('/simulate/personas')).personas; } catch { S.personas = []; } }
+  const st = S.studio;
+  $('#page').innerHTML = pageHtml('Call Studio', `<span class="pill info">${S.testMode ? 'Simulator' : 'Simulator (live call ke liye Leads > Call now)'}</span>`, `<div class="grid grid2">
+    <div class="card"><h2>Customer persona chuno</h2><div class="persona">${S.personas.map(p => `<button data-p="${p.id}" class="${st.persona === p.id ? 'on' : ''}"><b>${esc(p.label)}</b><small>${esc(p.hint)}</small><div style="margin-top:6px">${badge(OUTCOME, p.outcome)}</div></button>`).join('')}</div>
+      <h3 style="margin-top:16px">Lead ki situation</h3><div class="grid grid2"><div><label>Business name</label><input id="st-name" value="${esc(st.name)}"></div><div><label>Category</label><input id="st-cat" value="${esc(st.category)}"></div><div><label>City</label><input id="st-city" value="${esc(st.city)}"></div><div><label class="row" style="display:flex;gap:8px;align-items:center;margin-top:22px"><input type="checkbox" id="st-web" style="width:auto" ${st.hasWebsite ? 'checked' : ''}> Website hai</label></div></div>
+      <label>AI disclosure (is call ke liye)</label><select id="st-ai"><option value="">Config jaisa</option><option value="upfront" ${st.aiDisclosure === 'upfront' ? 'selected' : ''}>Shuruat me batana</option><option value="on_ask" ${st.aiDisclosure === 'on_ask' ? 'selected' : ''}>Poochhne par batana</option></select>
+      <label>Extra instructions (is call ke liye)</label><textarea id="st-extra" rows="2" placeholder="jaise: aaj 20% off batao, sirf website pitch karo">${esc(st.extra)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="pri" id="st-run">Simulation chalao</button>${can('admin') ? `<button id="st-practice">Practice call save karo</button>` : ''}</div><div class="error" id="eStudio"></div></div>
+    <div class="card" id="studioResult"><div class="empty">Persona chuno aur "Simulation chalao" - round-by-round replay aur QA checklist yahan dikhega</div></div></div>`);
+  $$('.persona button').forEach(b => b.addEventListener('click', () => { st.persona = b.dataset.p; $$('.persona button').forEach(x => x.classList.toggle('on', x === b)); }));
+  const bind = (id, k, chk) => $(id).addEventListener('change', () => { st[k] = chk ? $(id).checked : $(id).value; });
+  bind('#st-name', 'name'); bind('#st-cat', 'category'); bind('#st-city', 'city'); bind('#st-web', 'hasWebsite', true); bind('#st-ai', 'aiDisclosure'); bind('#st-extra', 'extra');
+  $('#st-run').addEventListener('click', () => runSim(false));
+  const sp = $('#st-practice'); if (sp) sp.addEventListener('click', () => runSim(true));
+};
+async function runSim(practice) {
+  const st = S.studio;
+  errBox('eStudio', '');
+  $('#studioResult').innerHTML = '<div class="empty">Call chal rahi hai...</div>';
+  try {
+    const body = { persona: st.persona, name: st.name, category: st.category, city: st.city, hasWebsite: st.hasWebsite };
+    const r = practice ? await post('/simulate/practice', body) : await post('/simulate', { ...body, aiDisclosure: st.aiDisclosure, extraInstructions: st.extra });
+    const expected = (S.personas.find(p => p.id === st.persona) || {}).outcome;
+    const qa = r.qa || {};
+    $('#studioResult').innerHTML = `<div class="row between"><h2 style="margin:0">Result ${practice ? '<span class="badge pri">PRACTICE SAVED</span>' : ''}</h2><div class="score" style="color:${qa.score >= 80 ? 'var(--ok)' : qa.score >= 60 ? 'var(--warn)' : 'var(--bad)'}">${qa.score ?? 0}<small style="font-size:.9rem;color:var(--muted)">/100</small></div></div>
+      <div class="row" style="margin:8px 0">${badge(OUTCOME, r.outcome)}<span class="muted">expected:</span>${badge(OUTCOME, expected)}${r.outcome === expected ? '<span class="badge ok">MATCH</span>' : '<span class="badge warn">DIFFERENT</span>'}<span class="badge gray">${esc(r.endedReason || '')}</span>${r.callbackAt ? `<span class="badge pri">callback ${fmtDate(r.callbackAt)}</span>` : ''}${r.persona ? `<span class="badge gray">${esc(r.persona)}</span>` : ''}</div>
+      <p class="muted">${esc(r.lead?.name || st.name)} · ${esc(r.lead?.category || st.category)} · ${esc(r.lead?.city || st.city)}${r.lead ? '' : ''} — ${r.rounds.length} rounds</p>
+      ${replayHtml(r.rounds, qa)}
+      <details style="margin-top:12px"><summary><b>Raw report (Vapi end-of-call-report shape)</b></summary><div class="pre" style="margin-top:8px">${esc(JSON.stringify(r.report || {}, null, 2))}</div></details>`;
+    if (practice) toast('Practice call save ho gayi (Call Logs > Practice)', 'ok');
+  } catch (e) { errBox('eStudio', e.message); $('#studioResult').innerHTML = ''; }
 }
 
-/* ============ LEADS ============ */
-async function renderLeads(){
-  content.innerHTML=`<h2>📞 Leads</h2>
-  <div class="section"><h3>🔎 Find Leads (Google Places)</h3>
-    <div class="row"><div class="f"><input id="fc" placeholder="Category (cafe, dentist, gym...)"></div><div class="f"><input id="fcity" placeholder="City (Delhi, Hyderabad...)"></div><div class="f" style="max-width:130px"><input id="fp" type="number" value="2" min="1" max="5" title="pages"></div></div>
-    <div class="row"><button class="btn" onclick="doFind()">Search & Add</button><button class="btn ghost" onclick="renderLeads()">Refresh</button></div>
-    <div id="fmsg"></div>
-  </div>
-  <div class="section"><h3>📋 Lead List <select id="fs" onchange="renderLeadTable()" style="width:auto;float:right"><option value="">All</option><option>new</option><option>calling</option><option>interested</option><option>callback</option><option>not_interested</option><option>dnc</option><option>failed</option><option>no_answer</option><option>called</option></select></h3>
-  <div id="leadtbl">Loading…</div></div>`;
-  renderLeadTable();
-}
-async function doFind(){
-  const category=$('#fc').value.trim(),city=$('#fcity').value.trim();
-  if(!category||!city){$('#fmsg').innerHTML=msg('Category aur city dono daalo',false);return}
-  $('#fmsg').innerHTML='Searching…';
-  try{
-    let r;
-    try{r=await api('/api/find-leads',{method:'POST',body:JSON.stringify({category,city,maxPages:parseInt($('#fp').value||'2')})});}
-    catch(e){ if(e.message&&e.message.includes('API key')){ $('#fmsg').innerHTML=msg('Places API key missing — TEST MODE mock use ho raha hai',false); r=await api('/api/test/find-leads',{method:'POST',body:JSON.stringify({category,city})}); } else throw e; }
-    $('#fmsg').innerHTML=msg(`Saved: ${r.saved} new, skipped: ${r.skipped} — Query: ${esc(r.query)}`);
-    renderLeadTable();
-  }catch(e){$('#fmsg').innerHTML=msg(e.message,false)}
-}
-async function renderLeadTable(){
-  const st=$('#fs')?.value||'';
-  LEADS=await api('/api/leads'+(st?'?status='+st:''));
-  $('#leadtbl').innerHTML=LEADS.length?`<div class="tblwrap"><table>
-  <tr><th>Business</th><th>Phone</th><th>Status</th><th>Attempts</th><th>Summary</th><th>Action</th></tr>
-  ${LEADS.map(l=>`<tr><td><b>${esc(l.name)}</b><div class="mut">${esc(l.category||'')} · ${esc(l.city||'')} ${l.rating?'· ★'+l.rating:''}</div></td>
-  <td>${esc(l.phone)}</td><td><span class="badge b-${esc(l.status)}">${esc(l.status)}</span></td><td>${l.attempts||0}</td>
-  <td>${esc((l.summary||'').slice(0,60))}</td>
-  <td><button class="btn" style="padding:4px 10px;font-size:12px" onclick="callNow('${l._id}')">📞 Call</button>
-  <select style="width:auto;padding:4px" onchange="setStatus('${l._id}',this.value)"><option value="">↳ status</option><option>new</option><option>interested</option><option>callback</option><option>not_interested</option><option>dnc</option></select></td></tr>`).join('')}
-  </table></div>`:'<p class="mut">Koi lead nahi. Pehle search karo.</p>';
-}
-async function callNow(id){
-  try{
-    const r=await api('/api/call-now/'+id,{method:'POST'});
-    alert('Call placed! ID: '+(r.callId||'ok')); renderLeadTable();
-  }catch(e){alert('Call fail: '+e.message)}
-}
-async function setStatus(id,st){
-  if(!st)return;
-  await api('/api/lead/status',{method:'POST',body:JSON.stringify({id,status:st})});
-  renderLeadTable();
+/* ================= Train Agent ================= */
+PAGES.train = async () => {
+  const d = await api('/train/docs');
+  const canEdit = can('admin');
+  $('#page').innerHTML = pageHtml('Train Agent', `${canEdit ? '' : '<span class="pill gray">read-only</span>'}<button id="t-preview">Prompt preview</button>`, `<div class="grid grid2">
+    <div class="card"><h2>Training material upload</h2><p class="muted">Sales script, pricing rules, FAQs, company profile - jo bhi agent ko bolna hai. Agent ke system prompt me top 5 active docs jaate hain.</p>
+      ${canEdit ? `<div class="drop" id="drop">File yahan drop karo ya click karke chuno<br><small>txt, md, csv, json, html, docx, pdf (text) · max 8 MB</small><input type="file" id="t-file" class="hidden"></div><label>Title (optional)</label><input id="t-title" placeholder="Sales script v2"><div class="error" id="eUp"></div>` : '<div class="empty">Upload ke liye admin role chahiye</div>'}</div>
+    <div class="card"><h2>Built-in knowledge</h2><dl class="stats"><dt>Services</dt><dd>${d.builtIn.services}</dd><dt>Packages</dt><dd>${d.builtIn.packages}</dd><dt>Objection answers</dt><dd>${d.builtIn.objections}</dd><dt>Hard rules</dt><dd>${d.builtIn.hardRules}</dd><dt>Stages</dt><dd>7 (greeting → wrap-up)</dd><dt>QA checks</dt><dd>12 per call</dd></dl><p class="hint" style="margin-top:10px">Built-in content <a href="#/knowledge">Knowledge</a> page par edit ho sakta hai (overrides).</p></div></div>
+    <div class="card" style="margin-top:14px"><h2>Uploaded docs (${d.docs.length})</h2>${d.docs.length ? d.docs.map(x => `<div class="doc"><div class="grow"><b>${esc(x.title)}</b> <small class="muted">${esc(x.fileName || '')} · ${(x.content || '').length} chars · ${fmtDate(x.uploadedAt)} · ${esc(x.uploadedBy || '')}</small></div>${canEdit ? `<button class="toggle ${x.active ? 'on' : ''}" data-tg="${x._id}" title="active"><i></i></button><button class="sm bad ghost" data-del="${x._id}">Delete</button>` : badge({ true: ['Active', 'ok'], false: ['Inactive', 'gray'] }, String(!!x.active))}</div>`).join('') : '<div class="empty">Abhi koi doc upload nahi hua</div>'}</div>`);
+  if (canEdit) {
+    const drop = $('#drop'), file = $('#t-file');
+    drop.addEventListener('click', () => file.click());
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); if (e.dataTransfer.files[0]) doUpload(e.dataTransfer.files[0]); });
+    file.addEventListener('change', () => { if (file.files[0]) doUpload(file.files[0]); });
+    $$('#page [data-tg]').forEach(b => b.addEventListener('click', async () => { const doc = d.docs.find(x => x._id === b.dataset.tg); await patch('/train/docs/' + doc._id, { active: !doc.active }); PAGES.train(); }));
+    $$('#page [data-del]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Doc delete karu?')) return; await del('/train/docs/' + b.dataset.del); PAGES.train(); }));
+  }
+  $('#t-preview').addEventListener('click', async () => {
+    const r = await post('/train/preview', { name: 'Sharma Electricals', category: 'electrician', city: 'Mancherial' });
+    openModal(`<div class="row between"><h2 style="margin:0">System prompt preview</h2><button class="sm" onclick="closeModal()">✕</button></div><p class="hint">${r.chars} chars · AI disclosure: ${r.aiDisclosure} · pitch service: ${esc(r.service || '-')} (signal ${esc(r.signal)})</p><h3>Greeting (first message)</h3><div class="card" style="box-shadow:none;background:#f8faff">${esc(r.greeting)}</div><h3 style="margin-top:12px">System prompt</h3><div class="pre">${esc(r.systemPrompt)}</div>`);
+  });
+};
+async function doUpload(f) {
+  errBox('eUp', '');
+  const fd = new FormData(); fd.append('file', f); fd.append('title', $('#t-title').value || f.name);
+  try { const r = await upload('/train/docs', fd); toast(`"${r.doc.title}" upload ho gaya (${r.chars} chars)`, 'ok'); PAGES.train(); } catch (e) { errBox('eUp', e.message); }
 }
 
-/* ============ CALLS ============ */
-async function renderCalls(){
-  content.innerHTML='<h2>🎧 Call Logs</h2><p class="mut">Loading…</p>';
-  const calls=await api('/api/calls');
-  content.innerHTML=`<h2>🎧 Call Logs</h2>`+(calls.length?`<div class="tblwrap"><table>
-  <tr><th>Lead</th><th>Outcome</th><th>Reason</th><th>When</th><th>Transcript</th></tr>
-  ${calls.map(c=>`<tr><td><b>${esc(c.leadName||'')}</b><div class="mut">${esc(c.phone||'')}</div></td>
-  <td><span class="badge b-${esc(c.outcome||'called')}">${esc(c.outcome||'-')}</span></td><td>${esc(c.endedReason||'-')}</td>
-  <td class="mut">${new Date(c.createdAt).toLocaleString()}</td>
-  <td>${c.transcript?`<button class="btn ghost" style="padding:3px 8px;font-size:12px" onclick="showTr('${c._id}')">View</button>`:'-'}</td></tr>`).join('')}
-  </table></div>`:'<p class="mut">Abhi koi call log nahi.</p>');
+/* ================= Knowledge ================= */
+S.kn = { tab: 'services' };
+PAGES.knowledge = async () => {
+  const d = await api('/train/knowledge'); S.knData = d;
+  const canEdit = can('admin');
+  $('#page').innerHTML = pageHtml('Knowledge base', canEdit ? `<button id="k-reset" class="bad">Built-in par wapas</button><button class="pri" id="k-save">Save changes</button>` : '<span class="pill gray">read-only</span>', `<div class="card"><p class="muted">Agent yahi content bolti hai. Yahan changes "override" ban jaate hain - khali chhodo toh built-in use hota hai.</p>
+    <div class="tabs">${[['services', 'Services'], ['packages', 'Packages'], ['objections', 'Objections'], ['companyFacts', 'Company facts'], ['flow', 'Call flow & rules']].map(([k, l]) => `<button data-tab="${k}" class="${S.kn.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="knBody"></div><div class="error" id="eKn"></div></div>`);
+  $$('#page [data-tab]').forEach(b => b.addEventListener('click', () => { S.kn.tab = b.dataset.tab; $$('#page [data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderKn(); }));
+  const ks = $('#k-save'); if (ks) ks.addEventListener('click', async () => { await guard('eKn', '#k-save', async () => {
+    let out = S.knEdit || [];
+    if (S.kn.tab === 'companyFacts') out = out.map(x => String(x.fact || '').trim()).filter(Boolean);
+    if (S.kn.tab === 'packages') out = out.map(x => ({ ...x, includes: String(x.includes || '').split(',').map(s => s.trim()).filter(Boolean) }));
+    await put('/train/knowledge', { [S.kn.tab]: out }); toast('Knowledge save ho gayi', 'ok'); PAGES.knowledge(); }); });
+  const kr = $('#k-reset'); if (kr) kr.addEventListener('click', async () => { if (!confirm('Saare overrides hata kar built-in knowledge wapas lagu karu?')) return; await post('/train/knowledge/reset'); toast('Built-in knowledge wapas', 'ok'); PAGES.knowledge(); });
+  renderKn();
+};
+function renderKn() {
+  const d = S.knData, tab = S.kn.tab, canEdit = can('admin');
+  const ov = d.overrides, eff = d.effective;
+  if (tab === 'flow') { $('#knBody').innerHTML = `<div class="grid grid2"><div><h3>Call flow</h3><ol>${d.builtIn.callFlow.map(x => `<li>${esc(x)}</li>`).join('')}</ol><h3>Methodology</h3><p>${d.builtIn.methodology.map(esc).join(' → ')}</p><h3>Follow-up rules</h3><ul>${d.builtIn.followupRules.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>Hard rules</h3><ul>${d.builtIn.hardRules.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>Discovery questions</h3><ul>${d.builtIn.discoveryQuestions.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>Pitch rules (situation → service)</h3><ul>${d.builtIn.pitchRules.map(x => `<li><b>${esc(x.signal)}</b> → ${esc(x.service)}</li>`).join('')}</ul></div></div>`; return; }
+  const raw = (ov[tab] && ov[tab].length ? ov[tab] : eff[tab] || []);
+  const src = raw.map(x => (tab === 'companyFacts' ? { fact: x } : tab === 'packages' ? { ...x, includes: Array.isArray(x.includes) ? x.includes.join(', ') : (x.includes || '') } : { ...x }));
+  S.knEdit = src;
+  const inp = (i, k, ph, ta) => canEdit ? (ta ? `<textarea data-i="${i}" data-k="${k}" rows="2" placeholder="${ph}">${esc(src[i][k] || '')}</textarea>` : `<input data-i="${i}" data-k="${k}" value="${esc(src[i][k] || '')}" placeholder="${ph}">`) : esc(src[i][k] || '');
+  let head = '', row = '';
+  if (tab === 'services') { head = '<tr><th style="width:110px">Key</th><th>Name</th><th>Description</th><th></th></tr>'; row = (x, i) => `<tr><td>${inp(i, 'key', 'seo')}</td><td>${inp(i, 'name')}</td><td>${inp(i, 'desc', '', true)}</td><td>${canEdit ? `<button class="sm bad ghost" data-rm="${i}">✕</button>` : ''}</td></tr>`; }
+  else if (tab === 'packages') { head = '<tr><th>Name</th><th>Kiske liye</th><th>Includes (comma se)</th><th>Note</th><th></th></tr>'; row = (x, i) => `<tr><td>${inp(i, 'name')}</td><td>${inp(i, 'for', '', true)}</td><td>${inp(i, 'includes', '', true)}</td><td>${inp(i, 'note', '', true)}</td><td>${canEdit ? `<button class="sm bad ghost" data-rm="${i}">✕</button>` : ''}</td></tr>`; }
+  else if (tab === 'objections') { head = '<tr><th>Customer kehta hai</th><th>Agent jawab</th><th></th></tr>'; row = (x, i) => `<tr><td>${inp(i, 'q', '', true)}</td><td>${inp(i, 'a', '', true)}</td><td>${canEdit ? `<button class="sm bad ghost" data-rm="${i}">✕</button>` : ''}</td></tr>`; }
+  else { head = '<tr><th>Fact</th><th></th></tr>'; row = (x, i) => `<tr><td>${inp(i, 'fact', '', true)}</td><td>${canEdit ? `<button class="sm bad ghost" data-rm="${i}">✕</button>` : ''}</td></tr>`; }
+  $('#knBody').innerHTML = `<p class="hint">${(ov[tab] || []).length ? `<span class="badge pri">OVERRIDE active</span> built-in ke ${eff[tab].length} entries ki jagah ye ${ov[tab].length} use hote hain` : `<span class="badge gray">BUILT-IN</span> ${eff[tab].length} entries (edit karke save karo = override)`}</p>
+    <div class="table-wrap"><table><thead>${head}</thead><tbody>${src.map(row).join('')}</tbody></table></div>${canEdit ? `<div class="row" style="margin-top:10px"><button class="sm" id="k-add">+ Add row</button></div>` : ''}`;
+  if (!canEdit) return;
+  $$('#knBody [data-i]').forEach(el => el.addEventListener('input', () => { S.knEdit[Number(el.dataset.i)][el.dataset.k] = el.value; }));
+  $$('#knBody [data-rm]').forEach(el => el.addEventListener('click', () => { S.knEdit.splice(Number(el.dataset.rm), 1); syncKn(); renderKn(); }));
+  const ka = $('#k-add'); if (ka) ka.addEventListener('click', () => { S.knEdit.push(tab === 'services' ? { key: '', name: '', desc: '' } : tab === 'packages' ? { name: '', for: '', includes: [], note: '' } : tab === 'objections' ? { q: '', a: '' } : { fact: '' }); syncKn(); renderKn(); });
 }
-async function showTr(id){
-  const c=await api('/api/calls/'+id+'/transcript');
-  alert((c.summary||'')+'\n\n'+(c.transcript||'no transcript').slice(0,1500));
-}
+function syncKn() { /* edits overrides me copy ho jaye */ if (S.knEdit) S.knData.overrides[S.kn.tab] = S.knEdit; }
 
-/* ============ TRAIN AGENT ============ */
-async function renderTrain(){
-  content.innerHTML=`<h2>🎓 Train Agent</h2>
-  <div class="section"><h3>Upload Training Material (DOCX / TXT / MD / PDF)</h3>
-    <p class="mut" style="margin-bottom:10px">Sales script, services detail, packages, pitch rules, objection handling, follow-up process — jo bhi document ho. Agent isko har call mein use karega.</p>
-    <div class="drop" id="drop">📁 Click ya file drop karo (.docx / .txt / .md / .pdf, max 8MB)</div>
-    <input type="file" id="file" accept=".docx,.txt,.md,.pdf" style="display:none">
-    <div class="row" style="margin-top:10px"><div class="f"><input id="ttitle" placeholder="Title (optional) — e.g. 'Sales Training Jan 2026'"></div></div>
-    <div id="tmsg"></div>
-  </div>
-  <div class="section"><h3>📚 Training Documents</h3><div id="docsList">Loading…</div></div>
-  <div class="section"><h3>🧠 Agent Knowledge Base (built-in)</h3>
-    <p class="mut">Ye Global Admire ki website se research kiya gaya base knowledge hai (services, team, methodology). Training docs iske upar priority leti hain.</p>
-    <div id="kb">Loading…</div></div>`;
-  const drop=$('#drop'),file=$('#file');
-  drop.onclick=()=>file.click();
-  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
-  drop.ondragleave=()=>drop.classList.remove('drag');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');handleFiles(e.dataTransfer.files)};
-  file.onchange=()=>handleFiles(file.files);
-  loadDocs(); loadKB();
-}
-async function handleFiles(files){
-  if(!files||!files[0])return;
-  const fd=new FormData();
-  fd.append('file',files[0]);
-  if($('#ttitle').value)fd.append('title',$('#ttitle').value);
-  $('#tmsg').innerHTML='Uploading…';
-  try{
-    const r=await fetch('/api/train/upload',{method:'POST',body:fd});
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error||r.status);
-    $('#tmsg').innerHTML=msg(`✅ Trained! "${esc(j.title)}" (${j.chars} chars) — agent ab isko calls mein use karega`);
-    loadDocs();
-  }catch(e){$('#tmsg').innerHTML=msg('Upload fail: '+e.message,false)}
-}
-async function loadDocs(){
-  const docs=await api('/api/train/docs');
-  $('#docsList').innerHTML=docs.length?`<div class="tblwrap"><table><tr><th>Title</th><th>File</th><th>Size</th><th>By</th><th>Status</th><th>Action</th></tr>
-  ${docs.map(d=>`<tr><td><b>${esc(d.title)}</b></td><td class="mut">${esc(d.fileName)}</td><td>${(d.size/1024).toFixed(0)}KB</td><td class="mut">${esc(d.uploadedBy||'')}</td>
-  <td>${d.active?'<span style="color:var(--acc2)">active</span>':'<span style="color:var(--mut)">inactive</span>'}</td>
-  <td><button class="btn ghost" style="padding:3px 8px;font-size:12px" onclick="viewDoc('${d._id}')">View</button>
-  <button class="btn ghost" style="padding:3px 8px;font-size:12px" onclick="toggleDoc('${d._id}')">${d.active?'Pause':'Activate'}</button>
-  <button class="btn red" style="padding:3px 8px;font-size:12px" onclick="delDoc('${d._id}')">Del</button></td></tr>`).join('')}</table></div>`:'<p class="mut">Koi training doc upload nahi kiya.</p>';
-}
-async function viewDoc(id){
-  const d=await api('/api/train/doc/'+id);
-  alert((d.content||'').slice(0,1200));
-}
-async function toggleDoc(id){await api('/api/train/toggle/'+id,{method:'POST'});loadDocs()}
-async function delDoc(id){if(confirm('Delete this training doc?')){await api('/api/train/'+id,{method:'DELETE'});loadDocs()}}
-async function loadKB(){
-  const r=await fetch('/api/agent/knowledge').then(r=>r.json()).catch(()=>({}));
-  if(!r.services){$('#kb').innerHTML='<p class="mut">—</p>';return}
-  $('#kb').innerHTML=`
-  <div class="row"><div class="f"><b>Company:</b> ${esc(r.company.name)} (${esc(r.company.hq)})</div></div>
-  <div class="row"><div class="f"><b>Services (${r.services.length}):</b><br>${r.services.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}</div></div>
-  <div class="row"><div class="f"><b>Packages:</b><br>${r.packages.map(p=>`<span class="tag">${esc(p.name)}</span>`).join('')}</div></div>
-  <div class="row"><div class="f"><b>Call flow steps:</b> ${r.callFlow.length} | <b>Objection scripts:</b> ${r.objections.length} | <b>Follow-up rules:</b> ${r.followupRules.length}</div></div>`;
-}
+/* ================= Agent Config ================= */
+PAGES.config = async () => {
+  const d = await api('/train/config'); const c = d.config; const canEdit = can('admin'); const sched = can('owner');
+  const fld = (k, label, type = 'text', hint = '', attrs = '') => `<div><label>${label}</label><input id="c-${k}" type="${type}" value="${esc(c[k] ?? '')}" ${attrs} ${canEdit && (sched || !SCHED.includes(k)) ? '' : 'disabled'}>${hint ? `<small class="hint">${hint}</small>` : ''}</div>`;
+  $('#page').innerHTML = pageHtml('Agent Config', `${canEdit ? `<button class="pri" id="c-save">Save</button>` : '<span class="pill gray">read-only</span>'}<button id="c-preview">Prompt preview</button>`, `<div class="card"><form id="c-form" onsubmit="return false"><h2>Agent personality</h2><div class="grid grid3">${fld('agentName', 'Agent name', 'text', '', 'maxlength="40"')}${fld('agentPersona', 'Persona', 'text', 'jaise: Global Admire ki senior sales executive', 'maxlength="200"')}${fld('agencyName', 'Agency name', 'text', '', 'maxlength="100"')}</div>
+    <label>AI disclosure</label><select id="c-aiDisclosure" ${canEdit ? '' : 'disabled'}><option value="upfront" ${c.aiDisclosure === 'upfront' ? 'selected' : ''}>Shuruat me batana ("AI sales assistant")</option><option value="on_ask" ${c.aiDisclosure === 'on_ask' ? 'selected' : ''}>Poochhne par batana</option></select><small class="hint">Upfront = transparent (recommended). On-ask = customer pooche toh turant batana, kabhi inkar nahi.</small>
+    <label>Extra instructions (highest priority)</label><textarea id="c-extraInstructions" rows="3" maxlength="2000" ${canEdit ? '' : 'disabled'}>${esc(c.extraInstructions || '')}</textarea>
+    <h2 style="margin-top:18px">Calling & scheduler ${sched ? '' : '<span class="badge warn">sirf owner badal sakta hai</span>'}</h2><div class="grid grid4">
+      ${fld('dailyCallLimit', 'Daily call limit', 'number', '', 'min="1" max="2000"')}${fld('maxParallel', 'Parallel calls', 'number', '', 'min="1" max="20"')}${fld('callStartHour', 'Start hour (IST, 0-23)', 'number', '', 'min="0" max="23"')}${fld('callEndHour', 'End hour (IST, 1-24)', 'number', '', 'min="1" max="24"')}
+      ${fld('maxAttempts', 'Max attempts / lead', 'number', '', 'min="1" max="10"')}${fld('noAnswerRetryHours', 'No-answer retry (hours)', 'number', '', 'min="1" max="168"')}${fld('retryBackoffMinutes', 'Technical fail retry (min)', 'number', '', 'min="1" max="1440"')}${fld('staleCallMinutes', 'Stale call timeout (min)', 'number', '', 'min="2" max="120"')}
+      ${fld('callGapSeconds', 'Gap between calls (sec)', 'number', '', 'min="0" max="3600"')}</div>
+    <div class="row" style="margin-top:10px"><label style="margin:0">Calling days (IST)</label>${[[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']].map(([n, l]) => `<label class="row" style="display:flex;gap:4px;margin:0;font-weight:400"><input type="checkbox" class="c-day" value="${n}" style="width:auto" ${(c.callDays || []).includes(n) ? 'checked' : ''} ${sched ? '' : 'disabled'}> ${l}</label>`).join('')}</div>
+    <div class="switch"><div><b>Auto calling ON</b><div class="hint">Band karne par scheduler koi call nahi lagayega (manual "Call now" chalta rahega)</div></div><button type="button" class="toggle ${c.callingEnabled ? 'on' : ''}" id="c-callingEnabled" ${sched ? '' : 'disabled'}><i></i></button></div>
+    <div class="switch"><div><b>Website wale leads skip</b><div class="hint">Google Places se aaye businesses jo already website rakhte hain unhe skip karo</div></div><button type="button" class="toggle ${c.leadSkipWebsite ? 'on' : ''}" id="c-leadSkipWebsite" ${canEdit ? '' : 'disabled'}><i></i></button></div>
+    <div class="error" id="eCfg"></div></form></div>`);
+  const tg = (id, k) => { const b = $(id); b.addEventListener('click', () => { if (b.disabled) return; b.classList.toggle('on'); }); };
+  tg('#c-callingEnabled', 'callingEnabled'); tg('#c-leadSkipWebsite', 'leadSkipWebsite');
+  $('#c-preview').addEventListener('click', async () => {
+    const r = await post('/train/preview', { name: 'Sharma Electricals', category: 'electrician', city: 'Mancherial' });
+    openModal(`<div class="row between"><h2 style="margin:0">Prompt preview</h2><button class="sm" onclick="closeModal()">✕</button></div><p class="hint">${r.chars} chars · AI disclosure: ${r.aiDisclosure} · pitch: ${esc(r.service || '-')} (${esc(r.signal)})</p><h3>Greeting</h3><div class="card" style="box-shadow:none;background:#f8faff">${esc(r.greeting)}</div><h3 style="margin-top:12px">System prompt</h3><div class="pre">${esc(r.systemPrompt)}</div>`);
+  });
+  const sv = $('#c-save'); if (sv) sv.addEventListener('click', async () => { await guard('eCfg', '#c-save', async () => {
+    const body = { agentName: $('#c-agentName').value, agentPersona: $('#c-agentPersona').value, agencyName: $('#c-agencyName').value, aiDisclosure: $('#c-aiDisclosure').value, extraInstructions: $('#c-extraInstructions').value, leadSkipWebsite: $('#c-leadSkipWebsite').classList.contains('on') };
+    if (sched) { for (const k of SCHED) body[k] = Number($('#c-' + k).value); body.callingEnabled = $('#c-callingEnabled').classList.contains('on'); body.callDays = $$('.c-day:checked').map(x => Number(x.value)); }
+    await put('/train/config', body); toast('Config save ho gaya', 'ok'); PAGES.config(); }); });
+};
+const SCHED = ['dailyCallLimit', 'maxParallel', 'callStartHour', 'callEndHour', 'maxAttempts', 'noAnswerRetryHours', 'retryBackoffMinutes', 'staleCallMinutes', 'callGapSeconds'];
 
-/* ============ AGENT CONFIG ============ */
-async function renderCfg(){
-  const cfg=await api('/api/agent/config');CFG=cfg;
-  content.innerHTML=`<h2>⚙️ Agent Config</h2>
-  <div class="section"><h3>Agent Identity & Calling</h3>
-    <div class="row"><div class="f"><label>Agent Name</label><input id="c_an" value="${esc(cfg.agentName)}"></div>
-    <div class="f"><label>Persona</label><input id="c_ap" value="${esc(cfg.agentPersona||'')}"></div></div>
-    <div class="row"><div class="f"><label>Daily Call Limit</label><input id="c_dc" type="number" value="${cfg.dailyCallLimit}"></div>
-    <div class="f"><label>Start Hour (IST)</label><input id="c_sh" type="number" value="${cfg.callStartHour}"></div>
-    <div class="f"><label>End Hour (IST)</label><input id="c_eh" type="number" value="${cfg.callEndHour}"></div>
-    <div class="f"><label>Max Parallel Calls</label><input id="c_mp" type="number" value="${cfg.maxParallel}"></div></div>
-    <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_ce" ${cfg.callingEnabled?'checked':''} style="width:auto"> Calling enabled</label>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_sw" ${cfg.leadSkipWebsite?'checked':''} style="width:auto"> Skip leads jo already website rakhte hain</label></div>
-    <div class="row"><div class="f"><label>Extra Instructions (har call mein inject honge)</label><textarea id="c_ei" rows="3" placeholder="e.g. Is hafte SEO package par focus karo...">${esc(cfg.extraInstructions||'')}</textarea></div></div>
-    <button class="btn" onclick="saveCfg()">Save Config</button><div id="cmsg"></div>
-  </div>`;
-}
-async function saveCfg(){
-  try{
-    await api('/api/agent/config',{method:'POST',body:JSON.stringify({
-      agentName:$('#c_an').value.trim(),agentPersona:$('#c_ap').value.trim(),
-      dailyCallLimit:+$('#c_dc').value,callStartHour:+$('#c_sh').value,callEndHour:+$('#c_eh').value,
-      maxParallel:+$('#c_mp').value,callingEnabled:$('#c_ce').checked,leadSkipWebsite:$('#c_sw').checked,
-      extraInstructions:$('#c_ei').value.trim()})});
-    $('#cmsg').innerHTML=msg('✅ Config saved — next call se apply hoga');
-  }catch(e){$('#cmsg').innerHTML=msg(e.message,false)}
-}
+/* ================= Team ================= */
+PAGES.team = async () => {
+  const d = await api('/auth/admins'); const isOwner = can('owner');
+  $('#page').innerHTML = pageHtml('Team', isOwner ? `<button class="pri" id="tm-invite">Admin invite karo</button>` : '<span class="pill gray">sirf owner manage karta hai</span>', `<div class="card"><p class="muted">Closed registration: naya admin sirf owner ke invite se banta hai. Roles: <b>Owner</b> (sab), <b>Admin</b> (calls, leads, training, config), <b>Viewer</b> (sirf dekh sakta hai). Active owners: ${d.activeOwners}.</p>
+    <div class="table-wrap"><table><thead><tr><th>Admin</th><th>Role</th><th>Login</th><th>2FA</th><th>Status</th><th>Last login</th><th></th></tr></thead><tbody>${d.admins.map(a => `<tr><td><b>${esc(a.name)}</b><div class="hint">${esc(a.email)}${a.mustChangePassword ? ' · <span class="badge warn">temp password</span>' : ''}</div></td><td>${isOwner ? `<select data-role="${a.id}" style="max-width:130px">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${a.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : badge({ owner: ['Owner', 'pri'], admin: ['Admin', 'info'], viewer: ['Viewer', 'gray'] }, a.role)}</td><td class="hint">${esc(a.authProvider)}${a.hasPassword ? ' +password' : ''}</td><td>${a.twofaEnabled ? '<span class="badge ok">ON</span>' : '<span class="badge gray">off</span>'}</td><td>${a.active ? '<span class="badge ok">active</span>' : '<span class="badge bad">deactivated</span>'}</td><td>${fmtDate(a.lastLogin)}</td><td>${isOwner ? `<div class="row">${a.hasPassword ? `<button class="sm" data-pw="${a.id}">Reset password</button>` : ''}${a.twofaEnabled ? `<button class="sm" data-2fa="${a.id}">Reset 2FA</button>` : ''}<button class="sm" data-sess="${a.id}">Sessions band</button><button class="sm ${a.active ? 'bad' : 'ok'}" data-act="${a.id}">${a.active ? 'Deactivate' : 'Activate'}</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`);
+  const ii = $('#tm-invite'); if (ii) ii.addEventListener('click', () => {
+    openModal(`<h2>Admin invite karo</h2><div class="grid grid2"><div><label>Naam</label><input id="i-name"></div><div><label>Email</label><input id="i-email" type="email"></div></div><label>Role</label><select id="i-role"><option value="admin">Admin</option><option value="viewer">Viewer</option></select><div class="error" id="eInv"></div><div class="row" style="margin-top:12px"><button class="pri" id="i-go">Invite</button><button id="i-cancel">Cancel</button></div>`);
+    $('#i-cancel').addEventListener('click', closeModal);
+    $('#i-go').addEventListener('click', async () => { await guard('eInv', '#i-go', async () => { const r = await post('/auth/admins/invite', { name: $('#i-name').value, email: $('#i-email').value, role: $('#i-role').value }); openModal(`<h2>Invite ready</h2><p>${esc(r.admin.name)} (<b>${esc(r.admin.email)}</b>) ko ye <b>temporary password</b> ek baar dikhaya ja raha hai - abhi copy karke unhe bhejo:</p><div class="card" style="font-size:1.2rem;text-align:center;letter-spacing:.05em"><code id="tmpw">${esc(r.tempPassword)}</code></div><p class="hint">Pehli login par naya password set karna hoga.</p><button class="pri" onclick="closeModal();PAGES.team()">Done</button>`); }); });
+  });
+  if (!isOwner) return;
+  $$('#page [data-role]').forEach(s => s.addEventListener('change', async () => { try { await patch('/auth/admins/' + s.dataset.role, { role: s.value }); toast('Role update ho gaya', 'ok'); PAGES.team(); } catch (e) { toast(e.message, 'bad'); PAGES.team(); } }));
+  $$('#page [data-pw]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Naya temporary password banau?')) return; try { const r = await post(`/auth/admins/${b.dataset.pw}/reset-password`); openModal(`<h2>Temporary password</h2><div class="card" style="text-align:center;font-size:1.2rem"><code>${esc(r.tempPassword)}</code></div><p class="hint">Ek baar dikhaya jata hai - copy karke bhejo.</p><button class="pri" onclick="closeModal()">Done</button>`); } catch (e) { toast(e.message, 'bad'); } }));
+  $$('#page [data-2fa]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Is admin ka 2FA reset karu? (wo agli login par dobara setup karega)')) return; try { await post(`/auth/admins/${b.dataset['2fa']}/reset-2fa`); toast('2FA reset ho gaya', 'ok'); } catch (e) { toast(e.message, 'bad'); } }));
+  $$('#page [data-sess]').forEach(b => b.addEventListener('click', async () => { try { await patch('/auth/admins/' + b.dataset.sess, { resetSessions: true }); toast('Saare sessions band ho gaye', 'ok'); } catch (e) { toast(e.message, 'bad'); } }));
+  $$('#page [data-act]').forEach(b => b.addEventListener('click', async () => { const a = d.admins.find(x => x.id === b.dataset.act); if (a.active && !confirm(`${a.name} ko deactivate karu?`)) return; try { await patch('/auth/admins/' + a.id, { active: !a.active }); toast(a.active ? 'Deactivate ho gaya' : 'Activate ho gaya', 'ok'); PAGES.team(); } catch (e) { toast(e.message, 'bad'); } }));
+};
 
-/* ============ AUDIT ============ */
-async function renderAudit(){
-  content.innerHTML='<h2>🛡️ Audit Log</h2><p class="mut">Loading…</p>';
-  try{
-    const logs=await api('/api/audit');
-    content.innerHTML=`<h2>🛡️ Audit Log</h2>`+(logs.length?`<div class="tblwrap"><table><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th><th>IP</th></tr>
-    ${logs.map(l=>`<tr><td class="mut">${new Date(l.at).toLocaleString()}</td><td>${esc(l.actor)}</td><td><b>${esc(l.action)}</b></td><td class="mut">${esc(l.detail)}</td><td class="mut">${esc(l.ip||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Owner role se hi visible. Koi log nahi.</p>');
-  }catch(e){content.innerHTML=`<h2>🛡️ Audit Log</h2><p class="mut">Owner only.</p>`}
-}
+/* ================= Security ================= */
+PAGES.security = async () => {
+  const me = await api('/auth/me'); const a = me.admin;
+  let info = null; try { info = await api('/system/info'); } catch { /* ignore */ }
+  const canAudit = can('admin');
+  $('#page').innerHTML = pageHtml('Security', `<button class="bad" id="s-logoutall">Sab devices se logout</button>`, `<div class="grid grid2"><div class="card"><h2>Aapka account</h2><dl class="kv"><b>Email</b><dd>${esc(a.email)}</dd><b>Role</b><dd>${esc(ROLE[a.role] || a.role)}</dd><b>Login</b><dd>${esc(a.authProvider)}</dd><b>2FA</b><dd>${a.twofaEnabled ? '<span class="badge ok">ON</span>' : '<span class="badge warn">OFF</span>'}</dd></dl>
+    <h3 style="margin-top:14px">Password change</h3><div class="grid grid2"><div><label>Abhi ka password</label><input id="p-cur" type="password" autocomplete="current-password"></div><div><label>Naya password</label><input id="p-new" type="password" autocomplete="new-password"></div></div><div class="error" id="ePw"></div><button class="pri" id="p-go" style="margin-top:8px">Password badlo</button>
+    <h3 style="margin-top:18px">Two-factor (TOTP)</h3>${a.twofaEnabled ? `<p class="muted">2FA on hai. Band karne ke liye authenticator ka current code chahiye.</p><div class="row"><input id="d-code" placeholder="6-digit code" maxlength="6" style="max-width:160px"><button class="bad" id="d-go">2FA band karo</button></div>` : `<p class="muted">Authenticator app se 2FA on karo (Google Authenticator / Authy / 1Password).</p><button class="pri" id="t-go">2FA setup</button>`}<div class="error" id="e2"></div></div>
+    <div class="card"><h2>System status</h2><dl class="kv"><b>Version</b><dd>v${esc(info?.version || '-')} · Node ${esc(info?.node || '-')}</dd><b>Mode</b><dd>${info?.testMode ? '<span class="badge warn">TEST MODE (demo login khula)</span>' : '<span class="badge ok">LIVE</span>'}</dd><b>Vapi keys</b><dd>${info?.flags?.vapi ? '<span class="badge ok">set</span>' : '<span class="badge warn">missing</span>'}</dd><b>Google Places key</b><dd>${info?.flags?.places ? '<span class="badge ok">set</span>' : '<span class="badge warn">missing</span>'}</dd><b>Webhook secret</b><dd>${info?.flags?.webhookSecret ? '<span class="badge ok">set</span>' : '<span class="badge warn">not set (khula)</span>'}</dd><b>Admin API key</b><dd>${info?.flags?.apiKey ? '<span class="badge ok">set</span>' : '<span class="badge gray">off</span>'}</dd><b>Telegram</b><dd>${info?.flags?.telegram ? '<span class="badge ok">set</span>' : '<span class="badge gray">off</span>'}</dd><b>Google login</b><dd>${info?.flags?.google ? '<span class="badge ok">set</span>' : '<span class="badge gray">off</span>'}</dd><b>Public URL</b><dd>${info?.flags?.publicUrl ? '<span class="badge ok">set</span>' : '<span class="badge warn">missing (webhook URL)</span>'}</dd><b>Uptime</b><dd>${Math.floor((info?.uptimeSec || 0) / 60)} min</dd></dl></div></div>
+    ${canAudit ? `<div class="card" style="margin-top:14px"><h2>Audit log <select id="a-type" style="max-width:180px"><option value="">All types</option>${['auth', 'admin', 'lead', 'call', 'security'].map(t => `<option>${t}</option>`).join('')}</select></h2><div id="auditBody"></div></div>` : ''}`);
+  $('#s-logoutall').addEventListener('click', async () => { if (!confirm('Sab devices se logout hogi (is device samet)?')) return; try { await post('/auth/logout-all'); S.admin = null; await loadMethods().catch(() => {}); showLogin('login'); } catch (e) { toast(e.message, 'bad'); } });
+  $('#p-go').addEventListener('click', async () => { await guard('ePw', '#p-go', async () => { await post('/auth/change-password', { currentPassword: $('#p-cur').value, newPassword: $('#p-new').value }); toast('Password badal gaya', 'ok'); $('#p-cur').value = ''; $('#p-new').value = ''; }); });
+  const tg = $('#t-go'); if (tg) tg.addEventListener('click', async () => { try { const r = await post('/auth/2fa/setup', {}); openModal(`<h2>2FA setup</h2><p class="muted">QR scan karo ya ye key manually add karo, phir app ka 6-digit code se verify karo:</p><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><img class="qr" src="${r.qr}" alt="QR"><div><b>Secret key</b><div><code>${esc(r.secret)}</code></div><label>6-digit code</label><input id="v-code" maxlength="6" style="max-width:160px"><div class="error" id="eV"></div><button class="pri" id="v-go">Verify & enable</button></div></div>`); $('#v-go').addEventListener('click', async () => { await guard('eV', '#v-go', async () => { await post('/auth/2fa/enable', { code: $('#v-code').value }); closeModal(); toast('2FA on ho gaya', 'ok'); PAGES.security(); }); }); } catch (e) { toast(e.message, 'bad'); } });
+  const dg = $('#d-go'); if (dg) dg.addEventListener('click', async () => { await guard('e2', '#d-go', async () => { await post('/auth/2fa/disable', { code: $('#d-code').value }); toast('2FA band ho gaya', 'ok'); PAGES.security(); }); });
+  if (canAudit) { const load = async () => { const d = await api(`/audit?limit=50${$('#a-type').value ? '&type=' + $('#a-type').value : ''}`); $('#auditBody').innerHTML = d.items.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Actor</th><th>Action</th><th>Detail</th><th>IP</th></tr></thead><tbody>${d.items.map(x => `<tr><td class="hint">${fmtDate(x.at)}</td><td>${badge({ auth: ['auth', 'info'], admin: ['admin', 'pri'], lead: ['lead', 'gray'], call: ['call', 'ok'], security: ['security', 'bad'] }, x.type)}</td><td>${esc(x.actor)}</td><td><b>${esc(x.action)}</b></td><td class="hint">${esc(x.detail || '')}</td><td class="hint">${esc(x.ip || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Koi audit entry nahi</div>'; }; $('#a-type').addEventListener('change', load); await load(); }
+};
 
-/* ============ SECURITY ============ */
-async function renderSec(){
-  content.innerHTML='<h2>🔐 Security</h2><p class="mut">Loading…</p>';
-  const me=ME||await api('/api/me');
-  content.innerHTML=`<h2>🔐 Security</h2>
-  <div class="section"><h3>Current Protection</h3>
-    <ul style="padding-left:20px;line-height:2">
-      <li>✅ <b>Google OAuth 2.0 login</b> — password kahin store nahi hota</li>
-      <li>✅ <b>2FA (TOTP)</b> — Google Authenticator / Authy — <b>${me.twofaEnabled?'ENABLED':'<span style="color:var(--warn)">NOT ENABLED</span>'}</b></li>
-      <li>✅ JWT session (httpOnly cookie, 2h expiry)</li>
-      <li>✅ Rate limiting (120 req/min; 2FA 5 tries/5min)</li>
-      <li>✅ Security headers (CSP, X-Frame-Options, HSTS)</li>
-      <li>✅ Audit logging (owner visibility)</li>
-      <li>✅ Role-based access (owner / admin / viewer)</li>
-    </ul>
-    ${me.twofaEnabled?`<button class="btn red" onclick="dis2fa()">Disable 2FA</button>`:`<p class="mut">2FA enable karne ke liye logout karke dobara login karo — setup QR automatically offer hoga.</p>`}
-  </div>`;
-}
-async function dis2fa(){
-  if(!confirm('2FA disable karna hai? Ye security kam karega.'))return;
-  try{await api('/api/2fa/disable',{method:'POST'});ME=await api('/api/me');renderSec();}
-  catch(e){alert(e.message)}
-}
+/* ================= Pipeline ================= */
+PAGES.pipeline = async () => {
+  const h = await api('/pipeline/health'); const isOwner = can('owner');
+  const win = h.summary.window;
+  $('#page').innerHTML = pageHtml('Pipeline', `${isOwner ? `<button id="p-tick">Tick abhi</button><button id="p-force">Force tick</button><button id="p-fu">Follow-ups chalao</button>` : ''}${can('admin') ? `<button id="p-tg">Telegram test</button>` : ''}`, `<div class="grid grid3"><div class="card" style="grid-column:1/-1"><h2>Health checks ${h.ok ? pill({ ok: ['ALL OK', 'ok'] }, 'ok') : pill({ f: ['ISSUES', 'warn'] }, 'f')}</h2><div class="table-wrap"><table><thead><tr><th>Component</th><th>Status</th><th>Detail</th></tr></thead><tbody>${h.checks.map(c => `<tr><td><b>${esc(c.label)}</b></td><td>${pill({ ok: ['OK', 'ok'], warn: ['WARN', 'warn'], fail: ['FAIL', 'bad'] }, c.status)}</td><td class="hint">${esc(c.detail)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h2>Queue</h2><dl class="stats"><dt>Total leads</dt><dd>${h.summary.total}</dd><dt>New (queue)</dt><dd>${h.summary.new}</dd><dt>Calling</dt><dd>${h.summary.calling}</dd><dt>Callback pending</dt><dd>${h.summary.callbacks}</dd><dt>DNC</dt><dd>${h.summary.dnc}</dd></dl></div>
+    <div class="card"><h2>Aaj (IST)</h2><dl class="stats"><dt>Calls</dt><dd>${h.summary.todayCalls} / ${h.summary.dailyCallLimit}</dd><dt>Window</dt><dd>${win.open ? '<span class="badge ok">OPEN</span>' : `<span class="badge warn">BAND</span> <small>${esc(win.reason)}</small>`}</dd><dt>Last tick</dt><dd>${h.summary.lastTick ? `${fmtDate(h.summary.lastTick.at)} · ${h.summary.lastTick.placed} placed${h.summary.lastTick.skipped ? ` · ${esc(h.summary.lastTick.skipped)}` : ''}` : '-'}</dd><dt>Last call</dt><dd>${fmtDate(h.summary.lastCallAt)}</dd></dl></div>
+    <div class="card"><h2>Live activity</h2><div id="activity">${activityHtml()}</div></div></div>`);
+  const t = $('#p-tick'); if (t) t.addEventListener('click', async () => { const r = await post('/pipeline/tick', {}); toast(`Tick: ${r.placed.length} calls${r.skipped ? `, skipped: ${r.skipped}` : ''}`, 'ok'); PAGES.pipeline(); });
+  const f = $('#p-force'); if (f) f.addEventListener('click', async () => { if (!confirm('Window/daily limit ignore karke force tick chalau?')) return; const r = await post('/pipeline/tick', { force: true }); toast(`Force tick: ${r.placed.length} calls`, 'ok'); PAGES.pipeline(); });
+  const fu = $('#p-fu'); if (fu) fu.addEventListener('click', async () => { const r = await post('/pipeline/followups', {}); toast(`${r.queued} callback queue me wapas`, 'ok'); PAGES.pipeline(); });
+  const tg = $('#p-tg'); if (tg) tg.addEventListener('click', async () => { const r = await post('/pipeline/notify-test', {}); toast(r.ok ? 'Telegram message bhej diya' : r.configured ? 'Telegram bhejne me error' : 'TELEGRAM_BOT_TOKEN set nahi hai', r.ok ? 'ok' : 'bad'); });
+};
+
+/* ================= DNC ================= */
+PAGES.dnc = async () => {
+  const d = await api('/dnc'); const canEdit = can('admin');
+  $('#page').innerHTML = pageHtml('DNC List', canEdit ? `<button id="dn-import">Import numbers</button><button class="pri" id="dn-add">Number add karo</button>` : '<span class="pill gray">read-only</span>', `<div class="card"><p class="muted">In numbers par kabhi call nahi lagti - customer ke kehne par automatic, ya admin manually. Scheduler aur "Call now" dono ise respect karte hain.</p>
+    ${d.list.length ? `<div class="table-wrap"><table><thead><tr><th>Phone</th><th>Lead</th><th>Reason</th><th>Source</th><th>Added</th><th></th></tr></thead><tbody>${d.list.map(x => `<tr><td><b>${esc(x.phone)}</b></td><td>${esc(x.leadName || '-')}</td><td class="hint">${esc(x.reason || '-')}</td><td>${badge({ customer: ['customer', 'bad'], admin: ['admin', 'pri'], import: ['import', 'gray'] }, x.source)}</td><td class="hint">${fmtDate(x.at)}</td><td>${canEdit ? `<button class="sm bad ghost" data-rm="${x._id}">Hatao</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">DNC list khali hai</div>'}</div>`);
+  if (!canEdit) return;
+  $('#dn-add').addEventListener('click', () => { openModal(`<h2>DNC me number add karo</h2><label>Phone (10 digit)</label><input id="dn-phone"><label>Reason</label><input id="dn-reason" placeholder="customer request"><div class="error" id="eDn"></div><div class="row" style="margin-top:12px"><button class="pri" id="dn-go">Add</button><button onclick="closeModal()">Cancel</button></div>`); $('#dn-go').addEventListener('click', async () => { await guard('eDn', '#dn-go', async () => { await post('/dnc', { phone: $('#dn-phone').value, reason: $('#dn-reason').value }); closeModal(); toast('DNC me add ho gaya', 'ok'); PAGES.dnc(); }); }); });
+  $('#dn-import').addEventListener('click', () => { openModal(`<h2>Bulk import</h2><p class="muted">Numbers comma/newline/space se alag karo (max 1000).</p><textarea id="dn-bulk" rows="6" placeholder="9876543210, 9876543211"></textarea><div class="error" id="eDn"></div><div class="row" style="margin-top:12px"><button class="pri" id="dn-go2">Import</button><button onclick="closeModal()">Cancel</button></div>`); $('#dn-go2').addEventListener('click', async () => { await guard('eDn', '#dn-go2', async () => { const r = await post('/dnc/import', { phones: $('#dn-bulk').value }); closeModal(); toast(`${r.imported} numbers add hue`, 'ok'); PAGES.dnc(); }); }); });
+  $$('#page [data-rm]').forEach(b => b.addEventListener('click', async () => { if (!confirm('DNC se hatau? (is number par call ho sakti hai)')) return; await del('/dnc/' + b.dataset.rm); PAGES.dnc(); }));
+};
+
+/* ================= start ================= */
+boot();
 </script>
 </body>
 </html>
